@@ -1,0 +1,562 @@
+<Window x:Class="PeytonVault.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:health="clr-namespace:PeytonVault.Core.Health;assembly=PeytonVault.Core"
+        xmlns:backup="clr-namespace:PeytonVault.Core.Backup;assembly=PeytonVault.Core"
+        xmlns:vm="clr-namespace:PeytonVault.ViewModels"
+        xmlns:theming="clr-namespace:PeytonVault.Theming"
+        xmlns:controls="clr-namespace:PeytonVault.Controls"
+        xmlns:views="clr-namespace:PeytonVault.Views"
+        mc:Ignorable="d"
+        Title="PeytonVault"
+        Icon="pack://application:,,,/Assets/PeytonVault.ico"
+        Width="1120"
+        Height="820"
+        MinWidth="960"
+        MinHeight="700"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource BgCanvasBrush}"
+        Foreground="{DynamicResource TextPrimaryBrush}"
+        FontFamily="Consolas">
+
+    <Grid>
+        <!-- Subtle Pip-Boy CRT Scanline Overlay -->
+        <Border IsHitTestVisible="False" Opacity="0.06" Panel.ZIndex="99">
+            <Border.Background>
+                <DrawingBrush TileMode="Tile" Viewport="0,0,4,4" ViewportUnits="Absolute">
+                    <DrawingBrush.Drawing>
+                        <GeometryDrawing Brush="#FFFFFF">
+                            <GeometryDrawing.Geometry>
+                                <RectangleGeometry Rect="0,0,4,1" />
+                            </GeometryDrawing.Geometry>
+                        </GeometryDrawing>
+                    </DrawingBrush.Drawing>
+                </DrawingBrush>
+            </Border.Background>
+        </Border>
+
+        <!-- Outer Pip-Boy Bezel Frame -->
+        <Border Margin="12" BorderBrush="{DynamicResource PrimaryAccentBrush}" BorderThickness="1.5" Padding="14,12">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <!-- 1. PIP-BOY STEPPED TOP BRACKET HEADER (STATS | HP | AP | XP style) -->
+                <Grid Grid.Row="0" Margin="0,0,0,12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Left Title & Emblem interrupting the phosphor line -->
+                    <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Top">
+                        <Image Source="pack://application:,,,/Assets/PeytonVault.png"
+                               Width="34"
+                               Height="34"
+                               RenderOptions.BitmapScalingMode="HighQuality"
+                               Margin="0,0,10,0" />
+                        <StackPanel VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Text="VAULT-76 // PEYTON" FontSize="19" FontWeight="Bold" Foreground="{DynamicResource PrimaryAccentBrush}" />
+                                <Border Margin="10,0,0,0" Padding="6,2" BorderBrush="{DynamicResource PrimaryAccentBrush}" BorderThickness="1" Background="{DynamicResource PrimaryAccentTintBrush}">
+                                    <TextBlock Text="{Binding DriveModeLabel}" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource PrimaryAccentBrush}" />
+                                </Border>
+                            </StackPanel>
+                            <TextBlock Text="{Binding HealthSubtitle}" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,2,0,0" />
+                        </StackPanel>
+                    </StackPanel>
+
+                    <!-- Connecting Phosphor Top Rule + Theme Swatches -->
+                    <Grid Grid.Column="1" Margin="14,10,14,0" VerticalAlignment="Top">
+                        <Border Height="2" Background="{DynamicResource PrimaryAccentBrush}" VerticalAlignment="Center" />
+                        <Border HorizontalAlignment="Center" Background="{DynamicResource BgCanvasBrush}" Padding="8,0">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Text="{Binding SelectedTheme.DisplayName}"
+                                           FontSize="10.5"
+                                           FontWeight="Bold"
+                                           Foreground="{DynamicResource TextSecondaryBrush}"
+                                           VerticalAlignment="Center"
+                                           Margin="0,0,6,0" />
+                                <ItemsControl ItemsSource="{Binding AvailableThemes}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <StackPanel Orientation="Horizontal" />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate DataType="{x:Type theming:VaultTheme}">
+                                            <Button Style="{StaticResource GemSwatchButtonStyle}"
+                                                    Command="{Binding DataContext.SelectThemeCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                    CommandParameter="{Binding}"
+                                                    ToolTip="{Binding DisplayName}">
+                                                <Grid Width="18" Height="18">
+                                                    <Rectangle Width="13" Height="13" RenderTransformOrigin="0.5,0.5" Stroke="{DynamicResource TextPrimaryBrush}" StrokeThickness="1.5">
+                                                        <Rectangle.RenderTransform>
+                                                            <RotateTransform Angle="45" />
+                                                        </Rectangle.RenderTransform>
+                                                        <Rectangle.Style>
+                                                            <Style TargetType="Rectangle">
+                                                                <Setter Property="Visibility" Value="Collapsed" />
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Value="True">
+                                                                        <DataTrigger.Binding>
+                                                                            <MultiBinding Converter="{StaticResource RefEquals}">
+                                                                                <Binding />
+                                                                                <Binding Path="DataContext.SelectedTheme" RelativeSource="{RelativeSource AncestorType=Window}" />
+                                                                            </MultiBinding>
+                                                                        </DataTrigger.Binding>
+                                                                        <Setter Property="Visibility" Value="Visible" />
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </Rectangle.Style>
+                                                    </Rectangle>
+                                                    <Polygon Points="9,3 15,9 9,15 3,9" Fill="{Binding SwatchPrimaryBrush}" />
+                                                    <Polygon Points="9,3 15,9 9,15" Fill="{Binding SwatchSecondaryBrush}" Opacity="0.88" />
+                                                </Grid>
+                                            </Button>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+
+                    <!-- Right Stepped Telemetry Boxes (HP | AP | XP style) -->
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Top">
+                        <!-- STREAK -->
+                        <Border BorderBrush="{DynamicResource PrimaryAccentBrush}" BorderThickness="1.5,2,0,0" Padding="12,5,14,4" Background="{DynamicResource BgCardBrush}">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Text="STREAK  " FontSize="12" FontWeight="Bold" Foreground="{DynamicResource TextMutedBrush}" />
+                                <TextBlock Text="{Binding WeeklyStreakDisplay}" FontSize="13" FontWeight="Bold" Foreground="{DynamicResource PrimaryAccentBrush}" />
+                                <TextBlock Text="{Binding LongestStreakDisplay, StringFormat=' ({0})'}" FontSize="10.5" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Border>
+
+                        <!-- PROTECTED / LAST BACKUP -->
+                        <Border BorderBrush="{DynamicResource PrimaryAccentBrush}" BorderThickness="1.5,2,0,0" Padding="12,5,14,4" Background="{DynamicResource BgCardBrush}">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Text="SYNC  " FontSize="12" FontWeight="Bold" Foreground="{DynamicResource TextMutedBrush}" />
+                                <TextBlock Text="{Binding LastBackupDisplay}" FontSize="13" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" />
+                            </StackPanel>
+                        </Border>
+
+                        <!-- FREE SPACE -->
+                        <Border BorderBrush="{DynamicResource PrimaryAccentBrush}" BorderThickness="1.5,2,1.5,0" Padding="12,5,12,4" Background="{DynamicResource BgCardBrush}">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Text="FREE  " FontSize="12" FontWeight="Bold" Foreground="{DynamicResource TextMutedBrush}" />
+                                <TextBlock Text="{Binding FreeSpaceDisplay}" FontSize="13" FontWeight="Bold" Foreground="{DynamicResource SecondaryAccentBrush}" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </Grid>
+
+                <!-- 2. MAIN PIP-BOY CRT VIEWPORT -->
+                <Grid Grid.Row="1">
+                    <!-- 2A. STATUS CONSOLE -->
+                    <Grid Visibility="{Binding IsConsoleViewActive, Converter={StaticResource BoolToVis}}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="248" />
+                            <ColumnDefinition Width="14" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+
+                        <!-- LEFT CND / RAD / EFF COMMAND RAIL -->
+                        <Grid Grid.Column="0">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="12" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+
+                            <!-- Primary Pip-Boy Action Stack -->
+                            <Border Grid.Row="0" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" Background="{DynamicResource BgCardBrush}" Padding="12">
+                                <StackPanel>
+                                    <TextBlock Text="[ COMMANDS ]" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource TextMutedBrush}" Margin="0,0,0,8" />
+
+                                    <Button Content="BACK UP NOW"
+                                            Command="{Binding BackUpNowCommand}"
+                                            Style="{StaticResource PrimaryActionButtonStyle}"
+                                            HorizontalAlignment="Stretch" />
+
+                                    <Button Content="CANCEL SYNC"
+                                            Command="{Binding CancelBackupCommand}"
+                                            Visibility="{Binding IsSyncing, Converter={StaticResource BoolToVis}}"
+                                            Style="{StaticResource CancelButtonStyle}"
+                                            HorizontalAlignment="Stretch"
+                                            Margin="0,8,0,0" />
+
+                                    <Button Content="SNOOZE 24 HOURS"
+                                            Command="{Binding Snooze24HoursCommand}"
+                                            Style="{StaticResource SecondaryButtonStyle}"
+                                            HorizontalAlignment="Stretch"
+                                            Margin="0,8,0,0" />
+
+                                    <Button Content="SAFELY EJECT"
+                                            Command="{Binding EjectDestinationCommand}"
+                                            Style="{StaticResource SecondaryButtonStyle}"
+                                            HorizontalAlignment="Stretch"
+                                            Margin="0,8,0,0" />
+
+                                    <Button Command="{Binding ToggleAutoStartCommand}"
+                                            Content="{Binding AutoStartButtonText}"
+                                            HorizontalAlignment="Stretch"
+                                            Margin="0,8,0,0"
+                                            ToolTip="Launch PeytonVault silently into tray/menu bar on login">
+                                        <Button.Style>
+                                            <Style TargetType="Button" BasedOn="{StaticResource SecondaryButtonStyle}">
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsAutoStartEnabled}" Value="True">
+                                                        <Setter Property="Background" Value="{DynamicResource PrimaryAccentTintBrush}" />
+                                                        <Setter Property="BorderBrush" Value="{DynamicResource PrimaryAccentBrush}" />
+                                                        <Setter Property="Foreground" Value="{DynamicResource PrimaryAccentBrush}" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Button.Style>
+                                    </Button>
+
+                                    <Button Content="{Binding SimulateConnectionButtonText}"
+                                            Command="{Binding ToggleMockConnectionCommand}"
+                                            Visibility="{Binding UseMockDrives, Converter={StaticResource BoolToVis}}"
+                                            Style="{StaticResource SecondaryButtonStyle}"
+                                            HorizontalAlignment="Stretch"
+                                            Margin="0,8,0,0" />
+                                </StackPanel>
+                            </Border>
+
+                            <!-- C.A.M.P. DRIVE TOPOLOGY LINKS -->
+                            <Border Grid.Row="2" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" Background="{DynamicResource BgCardBrush}" Padding="12">
+                                <StackPanel>
+                                    <TextBlock Text="[ C.A.M.P. DRIVES ]" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource TextMutedBrush}" Margin="0,0,0,10" />
+
+                                    <!-- Source -->
+                                    <Border BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" Background="{DynamicResource BgElevatedBrush}" Padding="10,8" Margin="0,0,0,8">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel>
+                                                <StackPanel Orientation="Horizontal">
+                                                    <TextBlock Text="SRC // " FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource TextMutedBrush}" />
+                                                    <TextBlock Text="{Binding SourceStatusText}" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource PrimaryAccentBrush}" />
+                                                </StackPanel>
+                                                <TextBlock Text="{Binding SourcePathDisplay}" FontSize="10.5" Foreground="{DynamicResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis" Margin="0,3,0,0" ToolTip="{Binding SourcePathDisplay}" />
+                                            </StackPanel>
+                                            <Button Grid.Column="1" Content="OPEN" Command="{Binding OpenSourceFolderCommand}" Style="{StaticResource SecondaryButtonStyle}" Padding="8,3" FontSize="10" VerticalAlignment="Center" Margin="6,0,0,0" />
+                                        </Grid>
+                                    </Border>
+
+                                    <TextBlock Text="▼  ONE-WAY XXHASH64  ▼" FontSize="9.5" FontWeight="Bold" Foreground="{DynamicResource TextMutedBrush}" HorizontalAlignment="Center" Margin="0,0,0,8" />
+
+                                    <!-- Destination -->
+                                    <Border BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" Background="{DynamicResource BgElevatedBrush}" Padding="10,8">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel>
+                                                <StackPanel Orientation="Horizontal">
+                                                    <TextBlock Text="DST // " FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource TextMutedBrush}" />
+                                                    <TextBlock Text="{Binding DestinationStatusText}" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource PrimaryAccentBrush}" />
+                                                </StackPanel>
+                                                <TextBlock Text="{Binding DestinationPathDisplay}" FontSize="10.5" Foreground="{DynamicResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis" Margin="0,3,0,0" ToolTip="{Binding DestinationPathDisplay}" />
+                                            </StackPanel>
+                                            <Button Grid.Column="1" Content="OPEN" Command="{Binding OpenDestinationFolderCommand}" Style="{StaticResource SecondaryButtonStyle}" Padding="8,3" FontSize="10" VerticalAlignment="Center" Margin="6,0,0,0" />
+                                        </Grid>
+                                    </Border>
+
+                                    <!-- Exact Last Backup Timestamp -->
+                                    <TextBlock Text="{Binding LastBackupExactDisplay}" FontSize="10.5" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,12,0,0" />
+
+                                    <Button Content="DRIVE SETUP..."
+                                            Command="{Binding ShowSettingsViewCommand}"
+                                            Style="{StaticResource SecondaryButtonStyle}"
+                                            HorizontalAlignment="Stretch"
+                                            Padding="10,6"
+                                            FontSize="11"
+                                            Margin="0,10,0,0" />
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+
+                        <!-- CENTER & RIGHT PIP-BOY SCREEN -->
+                        <Grid Grid.Column="2">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="12" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="12" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+
+                            <!-- ROW 0: PIP-PUP CENTERPIECE + LIVE SYNC TELEMETRY -->
+                            <Grid Grid.Row="0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="265" />
+                                    <ColumnDefinition Width="12" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+
+                                <!-- Iconic Vault-Boy-Style Standing Vault Pup with 6 Condition Bars -->
+                                <Border Grid.Column="0" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" Background="{DynamicResource BgCardBrush}" Padding="8,8">
+                                    <controls:PipPupHudControl Height="175"
+                                                               PrimaryBrush="{DynamicResource PrimaryAccentBrush}"
+                                                               SecondaryBrush="{DynamicResource SecondaryAccentBrush}"
+                                                               SurfaceBrush="{DynamicResource BgCanvasBrush}"
+                                                               MutedBrush="{DynamicResource TextMutedBrush}"
+                                                               IsSourceOk="{Binding IsSourceConnected}"
+                                                               IsDestinationOk="{Binding IsDestinationConnected}"
+                                                               SubtitleText="{Binding RankTitleDisplay, StringFormat='Bytey • {0}'}" />
+                                </Border>
+
+                                <!-- Silly Animated Bytey Sync Lane + RobCo Progress -->
+                                <Border Grid.Column="2" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" Background="{DynamicResource BgCardBrush}" Padding="14,12">
+                                    <StackPanel>
+                                        <Border BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" Background="{DynamicResource BgElevatedBrush}" Padding="6,4" Margin="0,0,0,10">
+                                            <controls:VaultBuddyControl Height="66"
+                                                                        IsSyncing="{Binding IsSyncing}"
+                                                                        IsCelebrating="{Binding IsCelebrating}"
+                                                                        PrimaryBrush="{DynamicResource PrimaryAccentBrush}"
+                                                                        SecondaryBrush="{DynamicResource SecondaryAccentBrush}"
+                                                                        SurfaceBrush="{DynamicResource BgCardBrush}"
+                                                                        BorderBrush="{DynamicResource BorderSubtleBrush}"
+                                                                        TextBrush="{DynamicResource TextPrimaryBrush}" />
+                                        </Border>
+
+                                        <Grid Margin="0,0,0,5">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="{Binding ProgressStageText}" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" />
+                                            <TextBlock Grid.Column="1" Text="{Binding FilesProgressDisplay}" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,12,0" />
+                                            <TextBlock Grid.Column="2" Text="{Binding VerifiedCountDisplay}" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource PrimaryAccentBrush}" />
+                                        </Grid>
+
+                                        <ProgressBar Height="8"
+                                                     Minimum="0"
+                                                     Maximum="100"
+                                                     Value="{Binding ProgressPercent, Mode=OneWay}"
+                                                     IsIndeterminate="{Binding IsProgressIndeterminate}"
+                                                     Foreground="{DynamicResource PrimaryAccentBrush}"
+                                                     Background="{DynamicResource BgElevatedBrush}"
+                                                     BorderBrush="{DynamicResource BorderSubtleBrush}"
+                                                     BorderThickness="1"
+                                                     Margin="0,0,0,7" />
+
+                                        <Grid Margin="0,0,0,8">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Grid.Column="0" Text="{Binding CurrentFileDisplay}" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis" Margin="0,0,12,0" />
+                                            <TextBlock Grid.Column="1" Text="{Binding SpeedDisplay}" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,12,0" />
+                                            <TextBlock Grid.Column="2" Text="{Binding EtaDisplay, StringFormat='ETA {0}'}" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" />
+                                        </Grid>
+
+                                        <Border BorderBrush="{DynamicResource PrimaryAccentBorderBrush}" BorderThickness="1" Background="{DynamicResource PrimaryAccentTintBrush}" Padding="10,6">
+                                            <TextBlock Text="{Binding VerificationSummaryDetail}" FontSize="11" Foreground="{DynamicResource TextPrimaryBrush}" TextWrapping="Wrap" />
+                                        </Border>
+                                    </StackPanel>
+                                </Border>
+                            </Grid>
+
+                            <!-- ROW 2: VAULT-TEC PERKS + PIP-DATA FOOTPRINT -->
+                            <Grid Grid.Row="2">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="52*" />
+                                    <ColumnDefinition Width="12" />
+                                    <ColumnDefinition Width="48*" />
+                                </Grid.ColumnDefinitions>
+
+                                <Border Grid.Column="0" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" Background="{DynamicResource BgCardBrush}" Padding="12,10">
+                                    <StackPanel>
+                                        <Grid Margin="0,0,0,6">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="[ VAULT-TEC PERKS ]" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource TextMutedBrush}" />
+                                            <TextBlock Grid.Column="1" Text="{Binding RankTitleDisplay}" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource PrimaryAccentBrush}" />
+                                        </Grid>
+                                        <ItemsControl ItemsSource="{Binding RewardBadges}">
+                                            <ItemsControl.ItemsPanel>
+                                                <ItemsPanelTemplate>
+                                                    <WrapPanel />
+                                                </ItemsPanelTemplate>
+                                            </ItemsControl.ItemsPanel>
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate DataType="{x:Type health:VaultBadge}">
+                                                    <Border BorderThickness="1" Padding="7,3" Margin="0,0,6,5" ToolTip="{Binding Description}">
+                                                        <Border.Style>
+                                                            <Style TargetType="Border">
+                                                                <Setter Property="Background" Value="{DynamicResource BgElevatedBrush}" />
+                                                                <Setter Property="BorderBrush" Value="{DynamicResource BorderSubtleBrush}" />
+                                                                <Setter Property="Opacity" Value="0.45" />
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding IsUnlocked}" Value="True">
+                                                                        <Setter Property="Background" Value="{DynamicResource PrimaryAccentTintBrush}" />
+                                                                        <Setter Property="BorderBrush" Value="{DynamicResource PrimaryAccentBrush}" />
+                                                                        <Setter Property="Opacity" Value="1.0" />
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </Border.Style>
+                                                        <TextBlock Text="{Binding Title}" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" />
+                                                    </Border>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </StackPanel>
+                                </Border>
+
+                                <Border Grid.Column="2" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" Background="{DynamicResource BgCardBrush}" Padding="12,10">
+                                    <Grid>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="*" />
+                                        </Grid.RowDefinitions>
+                                        <TextBlock Grid.Row="0" Text="[ PIP-DATA FOOTPRINT ]" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource TextMutedBrush}" />
+                                        <TextBlock Grid.Row="1" Text="{Binding DataFootprintSummary}" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource SecondaryAccentBrush}" TextTrimming="CharacterEllipsis" Margin="0,2,0,5" />
+                                        <controls:DataTrendChart Grid.Row="2"
+                                                                 MinHeight="48"
+                                                                 DataPoints="{Binding DataHistoryPoints}"
+                                                                 PrimaryBrush="{DynamicResource PrimaryAccentBrush}"
+                                                                 SecondaryBrush="{DynamicResource SecondaryAccentBrush}"
+                                                                 TrackBrush="{DynamicResource BorderSubtleBrush}"
+                                                                 MutedTextBrush="{DynamicResource TextMutedBrush}" />
+                                    </Grid>
+                                </Border>
+                            </Grid>
+
+                            <!-- ROW 4: ROBCO VERIFICATION LOG -->
+                            <Border Grid.Row="4" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" Background="{DynamicResource BgCardBrush}" Padding="14,10">
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="*" />
+                                    </Grid.RowDefinitions>
+                                    <TextBlock Grid.Row="0" Text="[ ROBCO VERIFICATION LOG — SHARED WINDOWS &amp; MAC ]" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource TextMutedBrush}" Margin="0,0,0,8" />
+                                    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                                        <ItemsControl ItemsSource="{Binding RecentRuns}">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate DataType="{x:Type vm:BackupHistoryItemViewModel}">
+                                                    <Border BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,0,1" Padding="0,6">
+                                                        <Grid>
+                                                            <Grid.ColumnDefinitions>
+                                                                <ColumnDefinition Width="82" />
+                                                                <ColumnDefinition Width="150" />
+                                                                <ColumnDefinition Width="*" />
+                                                                <ColumnDefinition Width="Auto" />
+                                                            </Grid.ColumnDefinitions>
+                                                            <TextBlock Grid.Column="0" Text="{Binding StatusText}" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource PrimaryAccentBrush}" />
+                                                            <TextBlock Grid.Column="1" Text="{Binding TimestampText}" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                                            <TextBlock Grid.Column="2" Text="{Binding SummaryText}" FontSize="11" Foreground="{DynamicResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis" />
+                                                            <TextBlock Grid.Column="3" Text="{Binding DurationText}" FontSize="10.5" Foreground="{DynamicResource TextMutedBrush}" Margin="10,0,0,0" />
+                                                        </Grid>
+                                                    </Border>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </ScrollViewer>
+                                </Grid>
+                            </Border>
+                        </Grid>
+                    </Grid>
+
+                    <!-- 2B. FILES & ARCHIVES EXPLORER -->
+                    <views:FileHistoryView DataContext="{Binding FileHistory}"
+                                           Visibility="{Binding DataContext.IsHistoryViewActive, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVis}}" />
+
+                    <!-- 2C. DRIVE BINDING & SETTINGS TERMINAL -->
+                    <views:SettingsView DataContext="{Binding Settings}"
+                                        Visibility="{Binding DataContext.IsSettingsViewActive, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVis}}" />
+                </Grid>
+
+                <!-- 3. PIP-BOY BOTTOM BRACKET TAB BAR (Status ── Files & Archives ── Health) -->
+                <Grid Grid.Row="2" Margin="0,12,0,4">
+                    <Border Height="2" Background="{DynamicResource PrimaryAccentBrush}" VerticalAlignment="Center" />
+
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" Margin="16,0,0,0">
+                        <Border Background="{DynamicResource BgCanvasBrush}" Padding="6,0">
+                            <Button Content="Status" Command="{Binding ShowConsoleViewCommand}">
+                                <Button.Style>
+                                    <Style TargetType="Button" BasedOn="{StaticResource PipTabButtonStyle}">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsConsoleViewActive}" Value="True">
+                                                <Setter Property="Background" Value="{DynamicResource PrimaryAccentTintBrush}" />
+                                                <Setter Property="BorderBrush" Value="{DynamicResource PrimaryAccentBrush}" />
+                                                <Setter Property="Foreground" Value="{DynamicResource PrimaryAccentBrush}" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Button.Style>
+                            </Button>
+                        </Border>
+
+                        <Border Background="{DynamicResource BgCanvasBrush}" Padding="6,0" Margin="28,0,0,0">
+                            <Button Content="Files &amp; Archives" Command="{Binding ShowHistoryViewCommand}">
+                                <Button.Style>
+                                    <Style TargetType="Button" BasedOn="{StaticResource PipTabButtonStyle}">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsHistoryViewActive}" Value="True">
+                                                <Setter Property="Background" Value="{DynamicResource PrimaryAccentTintBrush}" />
+                                                <Setter Property="BorderBrush" Value="{DynamicResource PrimaryAccentBrush}" />
+                                                <Setter Property="Foreground" Value="{DynamicResource PrimaryAccentBrush}" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Button.Style>
+                            </Button>
+                        </Border>
+
+                        <Border Background="{DynamicResource BgCanvasBrush}" Padding="6,0" Margin="28,0,0,0">
+                            <Button Content="Drive Setup" Command="{Binding ShowSettingsViewCommand}">
+                                <Button.Style>
+                                    <Style TargetType="Button" BasedOn="{StaticResource PipTabButtonStyle}">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsSettingsViewActive}" Value="True">
+                                                <Setter Property="Background" Value="{DynamicResource PrimaryAccentTintBrush}" />
+                                                <Setter Property="BorderBrush" Value="{DynamicResource PrimaryAccentBrush}" />
+                                                <Setter Property="Foreground" Value="{DynamicResource PrimaryAccentBrush}" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Button.Style>
+                            </Button>
+                        </Border>
+                    </StackPanel>
+
+                    <Border HorizontalAlignment="Right" Margin="0,0,16,0" Background="{DynamicResource BgCanvasBrush}" Padding="8,0">
+                        <Border BorderBrush="{DynamicResource PrimaryAccentBrush}" BorderThickness="1.5" Background="{DynamicResource PrimaryAccentTintBrush}" Padding="10,4">
+                            <TextBlock Text="{Binding HealthBadgeText, StringFormat='STATUS: {0}'}" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource PrimaryAccentBrush}" />
+                        </Border>
+                    </Border>
+                </Grid>
+
+                <!-- 4. FOOTER -->
+                <Grid Grid.Row="3" Margin="2,4,2,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{Binding ConfigPathDisplay, StringFormat='CONFIG // {0}'}" FontSize="10" Foreground="{DynamicResource TextMutedBrush}" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Grid.Column="1" Text="PIP-TRAY GUARD ACTIVE — CLOSE MINIMIZES TO TRAY" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource TextMutedBrush}" Margin="12,0,0,0" />
+                </Grid>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

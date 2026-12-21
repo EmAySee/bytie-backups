@@ -1,0 +1,42 @@
+# .NET / MSBuild build outputs & artifacts
+[Bb]in/
+[Oo]bj/
+artifacts/
+out/
+publish/
+[Tt]est[Rr]esults/
+*.trx
+*.coverage
+coverage*/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.nupkg
+*.snupkg
+*_wpftmp.csproj
+
+# IDE & Editor folders
+.vs/
+.vscode/
+.idea/
+*.swp
+*~
+
+# macOS / Windows OS metadata
+.DS_Store
+._*
+Thumbs.db
+Desktop.ini
+.AppleDouble
+.LSOverride
+*.dmg
+*.app/
+
+# Local PeytonVault runtime config / mock test data
+vault_config.json
+backup_history.json
+MockSource/
+MockDestination/
+_Archive/
+_PeytonVault/

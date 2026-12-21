@@ -1,0 +1,187 @@
+<Application x:Class="PeytonVault.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:PeytonVault.Controls"
+             xmlns:converters="clr-namespace:PeytonVault.Converters"
+             ShutdownMode="OnExplicitShutdown">
+    <Application.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis" />
+        <converters:ReferenceEqualsConverter x:Key="RefEquals" />
+
+        <!-- Dynamic Theme Palette (updated at runtime by ThemeService) -->
+        <SolidColorBrush x:Key="BgCanvasBrush" Color="#0D1117" />
+        <SolidColorBrush x:Key="BgCardBrush" Color="#161B22" />
+        <SolidColorBrush x:Key="BgElevatedBrush" Color="#1C222B" />
+        <SolidColorBrush x:Key="BorderSubtleBrush" Color="#30363D" />
+        <SolidColorBrush x:Key="TextPrimaryBrush" Color="#F0F6FC" />
+        <SolidColorBrush x:Key="TextSecondaryBrush" Color="#8B949E" />
+        <SolidColorBrush x:Key="TextMutedBrush" Color="#6E7681" />
+
+        <SolidColorBrush x:Key="PrimaryAccentBrush" Color="#10B981" />
+        <SolidColorBrush x:Key="PrimaryAccentHoverBrush" Color="#34D399" />
+        <SolidColorBrush x:Key="PrimaryAccentPressedBrush" Color="#059669" />
+        <SolidColorBrush x:Key="PrimaryAccentForegroundBrush" Color="#07130F" />
+        <SolidColorBrush x:Key="PrimaryAccentTintBrush" Color="#132A24" />
+        <SolidColorBrush x:Key="PrimaryAccentBorderBrush" Color="#1E5B48" />
+        <SolidColorBrush x:Key="SecondaryAccentBrush" Color="#38BDF8" />
+
+        <LinearGradientBrush x:Key="HeaderAccentGradientBrush" StartPoint="0,0" EndPoint="1,0">
+            <GradientStop Color="#10B981" Offset="0" />
+            <GradientStop Color="#2DD4BF" Offset="0.5" />
+            <GradientStop Color="#38BDF8" Offset="1" />
+        </LinearGradientBrush>
+
+        <!-- Semantic Health Status Brushes -->
+        <SolidColorBrush x:Key="HealthyBrush" Color="#10B981" />
+        <SolidColorBrush x:Key="HealthyTintBrush" Color="#132A24" />
+        <SolidColorBrush x:Key="DueSoonBrush" Color="#F59E0B" />
+        <SolidColorBrush x:Key="DueSoonTintBrush" Color="#2C2211" />
+        <SolidColorBrush x:Key="OverdueBrush" Color="#EF4444" />
+        <SolidColorBrush x:Key="OverdueTintBrush" Color="#301619" />
+        <SolidColorBrush x:Key="SyncingBrush" Color="#38BDF8" />
+        <SolidColorBrush x:Key="SyncingTintBrush" Color="#122738" />
+        <SolidColorBrush x:Key="DisconnectedBrush" Color="#64748B" />
+        <SolidColorBrush x:Key="DisconnectedTintBrush" Color="#1D222B" />
+
+        <!-- Primary Launch Action Button (Asymmetric Chamfered Key) -->
+        <Style x:Key="PrimaryActionButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="{DynamicResource PrimaryAccentBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource PrimaryAccentForegroundBrush}" />
+            <Setter Property="FontFamily" Value="Segoe UI" />
+            <Setter Property="FontSize" Value="13.5" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="Padding" Value="20,12" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <controls:ChamferBorder x:Name="Bd"
+                                                Background="{TemplateBinding Background}"
+                                                CutTopLeft="14"
+                                                CutBottomRight="14"
+                                                CutTopRight="3"
+                                                CutBottomLeft="3"
+                                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </controls:ChamferBorder>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource PrimaryAccentHoverBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource PrimaryAccentPressedBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource BgElevatedBrush}" />
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource BorderSubtleBrush}" />
+                                <Setter TargetName="Bd" Property="BorderThickness" Value="1" />
+                                <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
+                                <Setter Property="Cursor" Value="Arrow" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Secondary Notched Tactile Key -->
+        <Style x:Key="SecondaryButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="{DynamicResource BgElevatedBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderSubtleBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="FontFamily" Value="Segoe UI" />
+            <Setter Property="FontSize" Value="12.5" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Padding" Value="14,8" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <controls:ChamferBorder x:Name="Bd"
+                                                Background="{TemplateBinding Background}"
+                                                BorderBrush="{TemplateBinding BorderBrush}"
+                                                BorderThickness="1"
+                                                CutTopRight="10"
+                                                CutBottomLeft="10"
+                                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </controls:ChamferBorder>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource PrimaryAccentBrush}" />
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource BgCardBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource BgCanvasBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Bd" Property="Opacity" Value="0.4" />
+                                <Setter Property="Cursor" Value="Arrow" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Cancel Interlock Key -->
+        <Style x:Key="CancelButtonStyle" TargetType="Button" BasedOn="{StaticResource SecondaryButtonStyle}">
+            <Setter Property="Foreground" Value="#FCA5A5" />
+            <Setter Property="BorderBrush" Value="#7F2A31" />
+            <Setter Property="Background" Value="#2A1417" />
+        </Style>
+
+        <!-- Gem-Cut Theme Swatch Button -->
+        <Style x:Key="GemSwatchButtonStyle" TargetType="Button">
+            <Setter Property="Width" Value="24" />
+            <Setter Property="Height" Value="24" />
+            <Setter Property="Margin" Value="3,0" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Grid Background="Transparent">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Pip-Boy Bottom Bracket Tab -->
+        <Style x:Key="PipTabButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="{DynamicResource BgCanvasBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="1.5" />
+            <Setter Property="FontFamily" Value="Consolas" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="Padding" Value="16,5" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource BorderSubtleBrush}" />
+                                <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Application.Resources>
+</Application>

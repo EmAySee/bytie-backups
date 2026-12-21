@@ -1,0 +1,218 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:PeytonVault.Mac.Controls"
+             xmlns:converters="clr-namespace:PeytonVault.Mac.Converters"
+             x:Class="PeytonVault.Mac.App"
+             RequestedThemeVariant="Dark">
+
+    <Application.Resources>
+        <converters:ReferenceEqualsConverter x:Key="RefEquals" />
+
+        <!-- Dynamic Theme Brushes (updated at runtime by ThemeService) -->
+        <SolidColorBrush x:Key="BgCanvasBrush" Color="#0D1117" />
+        <SolidColorBrush x:Key="BgCardBrush" Color="#161B22" />
+        <SolidColorBrush x:Key="BgElevatedBrush" Color="#1C222B" />
+        <SolidColorBrush x:Key="BorderSubtleBrush" Color="#30363D" />
+        <SolidColorBrush x:Key="TextPrimaryBrush" Color="#F0F6FC" />
+        <SolidColorBrush x:Key="TextSecondaryBrush" Color="#8B949E" />
+        <SolidColorBrush x:Key="TextMutedBrush" Color="#6E7681" />
+
+        <SolidColorBrush x:Key="PrimaryAccentBrush" Color="#10B981" />
+        <SolidColorBrush x:Key="PrimaryAccentHoverBrush" Color="#34D399" />
+        <SolidColorBrush x:Key="PrimaryAccentPressedBrush" Color="#059669" />
+        <SolidColorBrush x:Key="PrimaryAccentForegroundBrush" Color="#07130F" />
+        <SolidColorBrush x:Key="PrimaryAccentTintBrush" Color="#132A24" />
+        <SolidColorBrush x:Key="PrimaryAccentBorderBrush" Color="#1E5B48" />
+        <SolidColorBrush x:Key="SecondaryAccentBrush" Color="#38BDF8" />
+
+        <LinearGradientBrush x:Key="HeaderAccentGradientBrush" StartPoint="0%,0%" EndPoint="100%,0%">
+            <GradientStop Color="#10B981" Offset="0" />
+            <GradientStop Color="#2DD4BF" Offset="0.5" />
+            <GradientStop Color="#38BDF8" Offset="1" />
+        </LinearGradientBrush>
+
+        <!-- Semantic Health Status Brushes -->
+        <SolidColorBrush x:Key="HealthyBrush" Color="#10B981" />
+        <SolidColorBrush x:Key="HealthyTintBrush" Color="#132A24" />
+        <SolidColorBrush x:Key="DueSoonBrush" Color="#F59E0B" />
+        <SolidColorBrush x:Key="DueSoonTintBrush" Color="#2C2211" />
+        <SolidColorBrush x:Key="OverdueBrush" Color="#EF4444" />
+        <SolidColorBrush x:Key="OverdueTintBrush" Color="#301619" />
+        <SolidColorBrush x:Key="SyncingBrush" Color="#38BDF8" />
+        <SolidColorBrush x:Key="SyncingTintBrush" Color="#122738" />
+        <SolidColorBrush x:Key="DisconnectedBrush" Color="#64748B" />
+        <SolidColorBrush x:Key="DisconnectedTintBrush" Color="#1D222B" />
+    </Application.Resources>
+
+    <Application.Styles>
+        <FluentTheme />
+
+        <!-- Primary Asymmetric Chamfered Launch Button -->
+        <Style Selector="Button.primary">
+            <Setter Property="Background" Value="{DynamicResource PrimaryAccentBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource PrimaryAccentForegroundBrush}" />
+            <Setter Property="FontSize" Value="13.5" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="Padding" Value="18,11" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <controls:ChamferBorder Name="Bd"
+                                            Background="{TemplateBinding Background}"
+                                            CutTopLeft="14"
+                                            CutBottomRight="14"
+                                            CutTopRight="3"
+                                            CutBottomLeft="3"
+                                            Padding="{TemplateBinding Padding}">
+                        <ContentPresenter Content="{TemplateBinding Content}"
+                                          ContentTemplate="{TemplateBinding ContentTemplate}"
+                                          HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                          VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+                    </controls:ChamferBorder>
+                </ControlTemplate>
+            </Setter>
+        </Style>
+        <Style Selector="Button.primary:pointerover /template/ controls|ChamferBorder#Bd">
+            <Setter Property="Background" Value="{DynamicResource PrimaryAccentHoverBrush}" />
+        </Style>
+        <Style Selector="Button.primary:pressed /template/ controls|ChamferBorder#Bd">
+            <Setter Property="Background" Value="{DynamicResource PrimaryAccentPressedBrush}" />
+        </Style>
+        <Style Selector="Button.primary:disabled">
+            <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
+            <Setter Property="Cursor" Value="Arrow" />
+        </Style>
+        <Style Selector="Button.primary:disabled /template/ controls|ChamferBorder#Bd">
+            <Setter Property="Background" Value="{DynamicResource BgElevatedBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderSubtleBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+        </Style>
+
+        <!-- Secondary Notched Tactile Key -->
+        <Style Selector="Button.secondary">
+            <Setter Property="Background" Value="{DynamicResource BgElevatedBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderSubtleBrush}" />
+            <Setter Property="FontSize" Value="12.5" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Padding" Value="14,8" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <controls:ChamferBorder Name="Bd"
+                                            Background="{TemplateBinding Background}"
+                                            BorderBrush="{TemplateBinding BorderBrush}"
+                                            BorderThickness="1"
+                                            CutTopRight="10"
+                                            CutBottomLeft="10"
+                                            Padding="{TemplateBinding Padding}">
+                        <ContentPresenter Content="{TemplateBinding Content}"
+                                          ContentTemplate="{TemplateBinding ContentTemplate}"
+                                          HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                          VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+                    </controls:ChamferBorder>
+                </ControlTemplate>
+            </Setter>
+        </Style>
+        <Style Selector="Button.secondary:pointerover /template/ controls|ChamferBorder#Bd">
+            <Setter Property="BorderBrush" Value="{DynamicResource PrimaryAccentBrush}" />
+            <Setter Property="Background" Value="{DynamicResource BgCardBrush}" />
+        </Style>
+        <Style Selector="Button.secondary:disabled">
+            <Setter Property="Opacity" Value="0.4" />
+            <Setter Property="Cursor" Value="Arrow" />
+        </Style>
+
+        <Style Selector="Button.secondary.active">
+            <Setter Property="Background" Value="{DynamicResource PrimaryAccentTintBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource PrimaryAccentBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource PrimaryAccentBrush}" />
+        </Style>
+
+        <!-- Cancel Interlock Key -->
+        <Style Selector="Button.cancel">
+            <Setter Property="Background" Value="#2A1417" />
+            <Setter Property="Foreground" Value="#FCA5A5" />
+            <Setter Property="BorderBrush" Value="#7F2A31" />
+            <Setter Property="FontSize" Value="12.5" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Padding" Value="14,8" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <controls:ChamferBorder Name="Bd"
+                                            Background="{TemplateBinding Background}"
+                                            BorderBrush="{TemplateBinding BorderBrush}"
+                                            BorderThickness="1"
+                                            CutTopRight="10"
+                                            CutBottomLeft="10"
+                                            Padding="{TemplateBinding Padding}">
+                        <ContentPresenter Content="{TemplateBinding Content}"
+                                          HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                          VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+                    </controls:ChamferBorder>
+                </ControlTemplate>
+            </Setter>
+        </Style>
+
+        <!-- Gem Swatch Button -->
+        <Style Selector="Button.gem">
+            <Setter Property="Width" Value="24" />
+            <Setter Property="Height" Value="24" />
+            <Setter Property="Margin" Value="2,0" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Panel Background="Transparent">
+                        <ContentPresenter Content="{TemplateBinding Content}"
+                                          HorizontalAlignment="Center"
+                                          VerticalAlignment="Center" />
+                    </Panel>
+                </ControlTemplate>
+            </Setter>
+        </Style>
+
+        <!-- Pip-Boy Bottom Bracket Tab -->
+        <Style Selector="Button.piptab">
+            <Setter Property="Background" Value="{DynamicResource BgCanvasBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="1.5" />
+            <Setter Property="FontFamily" Value="Menlo, Monaco, Consolas, monospace" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="Padding" Value="16,5" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border Name="Bd"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            Padding="{TemplateBinding Padding}">
+                        <ContentPresenter Content="{TemplateBinding Content}"
+                                          HorizontalAlignment="Center"
+                                          VerticalAlignment="Center" />
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+        </Style>
+        <Style Selector="Button.piptab:pointerover /template/ Border#Bd">
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderSubtleBrush}" />
+        </Style>
+        <Style Selector="Button.piptab.active">
+            <Setter Property="Background" Value="{DynamicResource PrimaryAccentTintBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource PrimaryAccentBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource PrimaryAccentBrush}" />
+        </Style>
+    </Application.Styles>
+</Application>

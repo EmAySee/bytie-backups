@@ -1,0 +1,411 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:PeytonVault.Mac.ViewModels"
+             xmlns:controls="clr-namespace:PeytonVault.Mac.Controls"
+             mc:Ignorable="d"
+             x:Class="PeytonVault.Mac.Views.FileHistoryView">
+
+    <UserControl.Styles>
+        <Style Selector="TreeViewItem">
+            <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />
+            <Setter Property="IsSelected" Value="{Binding IsSelected, Mode=TwoWay}" />
+            <Setter Property="Padding" Value="2,2" />
+        </Style>
+        <Style Selector="controls|ChamferBorder.versioncard">
+            <Setter Property="Background" Value="{DynamicResource BgElevatedBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderSubtleBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+        </Style>
+        <Style Selector="controls|ChamferBorder.versioncard.previewed">
+            <Setter Property="BorderBrush" Value="{DynamicResource PrimaryAccentBrush}" />
+            <Setter Property="BorderThickness" Value="1.5" />
+        </Style>
+    </UserControl.Styles>
+
+    <Grid RowDefinitions="Auto,14,Auto,14,*">
+        <!-- 1. REPORTING SUMMARY STRIP -->
+        <Grid Grid.Row="0" ColumnDefinitions="*,12,*,12,*">
+            <controls:ChamferBorder Grid.Column="0"
+                                    Background="{DynamicResource BgCardBrush}"
+                                    BorderBrush="{DynamicResource BorderSubtleBrush}"
+                                    BorderThickness="1"
+                                    CutTopRight="14"
+                                    AccentBarBrush="{DynamicResource PrimaryAccentBrush}"
+                                    AccentBarWidth="3"
+                                    Padding="16,12">
+                <StackPanel>
+                    <TextBlock Text="TRACKED FILES" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource TextMutedBrush}" />
+                    <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                        <TextBlock Text="{Binding TotalTrackedFilesDisplay}" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" />
+                        <TextBlock Text="{Binding FilesWithChangesDisplay}" FontSize="11.5" Foreground="{DynamicResource PrimaryAccentBrush}" Margin="10,0,0,3" VerticalAlignment="Bottom" />
+                    </StackPanel>
+                </StackPanel>
+            </controls:ChamferBorder>
+
+            <controls:ChamferBorder Grid.Column="2"
+                                    Background="{DynamicResource BgCardBrush}"
+                                    BorderBrush="{DynamicResource BorderSubtleBrush}"
+                                    BorderThickness="1"
+                                    CutTopRight="14"
+                                    AccentBarBrush="{DynamicResource SecondaryAccentBrush}"
+                                    AccentBarWidth="3"
+                                    Padding="16,12">
+                <StackPanel>
+                    <TextBlock Text="ARCHIVED SNAPSHOTS" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource TextMutedBrush}" />
+                    <TextBlock Text="{Binding TotalArchivedVersionsDisplay}" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource SecondaryAccentBrush}" Margin="0,4,0,0" />
+                </StackPanel>
+            </controls:ChamferBorder>
+
+            <controls:ChamferBorder Grid.Column="4"
+                                    Background="{DynamicResource BgCardBrush}"
+                                    BorderBrush="{DynamicResource BorderSubtleBrush}"
+                                    BorderThickness="1"
+                                    CutTopRight="14"
+                                    AccentBarBrush="{DynamicResource PrimaryAccentBrush}"
+                                    AccentBarWidth="3"
+                                    Padding="16,12">
+                <StackPanel>
+                    <TextBlock Text="ACTIVE ARCHIVE DAYS" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource TextMutedBrush}" />
+                    <TextBlock Text="{Binding ActiveArchiveDaysDisplay}" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource PrimaryAccentBrush}" Margin="0,4,0,0" />
+                </StackPanel>
+            </controls:ChamferBorder>
+        </Grid>
+
+        <!-- 2. FILTER & ACTIONS BAR -->
+        <Grid Grid.Row="2" ColumnDefinitions="*,Auto,Auto,Auto">
+            <controls:ChamferBorder Grid.Column="0"
+                                    Background="{DynamicResource BgCardBrush}"
+                                    BorderBrush="{DynamicResource BorderSubtleBrush}"
+                                    BorderThickness="1"
+                                    CutTopLeft="10"
+                                    CutBottomRight="10"
+                                    Padding="10,4"
+                                    Margin="0,0,10,0">
+                <TextBox Text="{Binding SearchQuery}"
+                         Watermark="Search files or folders..."
+                         Background="Transparent"
+                         BorderThickness="0"
+                         Foreground="{DynamicResource TextPrimaryBrush}"
+                         CaretBrush="{DynamicResource PrimaryAccentBrush}"
+                         FontSize="12.5"
+                         VerticalContentAlignment="Center" />
+            </controls:ChamferBorder>
+
+            <Button Grid.Column="1"
+                    Command="{Binding ToggleOnlyChangedCommand}"
+                    Classes="secondary"
+                    Classes.active="{Binding ShowOnlyChangedFiles}"
+                    Margin="0,0,10,0"
+                    Content="Changed Files Only" />
+
+            <Button Grid.Column="2"
+                    Content="Refresh"
+                    Command="{Binding RefreshCommand}"
+                    Classes="secondary"
+                    Margin="0,0,10,0" />
+
+            <Button Grid.Column="3"
+                    Content="Open _Archive"
+                    Command="{Binding OpenArchiveRootCommand}"
+                    Classes="secondary" />
+        </Grid>
+
+        <!-- 3. SPLIT FILE TREE & HISTORY TIMELINE -->
+        <Grid Grid.Row="4" ColumnDefinitions="43*,14,57*">
+            <!-- LEFT: HIERARCHICAL FILE TREE -->
+            <controls:ChamferBorder Grid.Column="0"
+                                    Background="{DynamicResource BgCardBrush}"
+                                    BorderBrush="{DynamicResource BorderSubtleBrush}"
+                                    BorderThickness="1"
+                                    CutTopLeft="14"
+                                    CutBottomRight="14"
+                                    Padding="12,12">
+                <Grid RowDefinitions="Auto,*">
+                    <TextBlock Grid.Row="0" Text="VAULT FILE TREE" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource TextMutedBrush}" Margin="4,0,0,8" />
+
+                    <TreeView Grid.Row="1"
+                              ItemsSource="{Binding TreeNodes}"
+                              SelectedItem="{Binding SelectedNode, Mode=TwoWay}"
+                              Background="Transparent"
+                              BorderThickness="0">
+                        <TreeView.ItemTemplate>
+                            <TreeDataTemplate DataType="vm:FileTreeNodeViewModel" ItemsSource="{Binding Children}">
+                                <Grid ColumnDefinitions="Auto,*,Auto" Margin="2,3">
+                                    <Panel Grid.Column="0" Width="16" Height="16" Margin="0,0,8,0" VerticalAlignment="Center">
+                                        <Polygon Points="1,3 6,3 8,5 15,5 15,13 1,13"
+                                                 Stroke="{DynamicResource SecondaryAccentBrush}"
+                                                 StrokeThickness="1.3"
+                                                 Fill="{DynamicResource BgElevatedBrush}"
+                                                 IsVisible="{Binding IsDirectory}" />
+
+                                        <Rectangle Width="8" Height="8"
+                                                   IsVisible="{Binding !IsDirectory}"
+                                                   Fill="{DynamicResource TextMutedBrush}">
+                                            <Rectangle.RenderTransform>
+                                                <RotateTransform Angle="45" />
+                                            </Rectangle.RenderTransform>
+                                        </Rectangle>
+                                        <Rectangle Width="8" Height="8"
+                                                   IsVisible="{Binding HasChanges}"
+                                                   Fill="{DynamicResource PrimaryAccentBrush}">
+                                            <Rectangle.RenderTransform>
+                                                <RotateTransform Angle="45" />
+                                            </Rectangle.RenderTransform>
+                                        </Rectangle>
+                                    </Panel>
+
+                                    <TextBlock Grid.Column="1"
+                                               Text="{Binding Name}"
+                                               FontSize="12.5"
+                                               Foreground="{DynamicResource TextPrimaryBrush}"
+                                               TextTrimming="CharacterEllipsis"
+                                               VerticalAlignment="Center" />
+
+                                    <controls:ChamferBorder Grid.Column="2"
+                                                            CutTopLeft="5"
+                                                            CutBottomRight="5"
+                                                            Padding="7,2"
+                                                            Margin="8,0,0,0"
+                                                            Background="{DynamicResource BgElevatedBrush}"
+                                                            VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding BadgeText}"
+                                                   FontSize="10.5"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource PrimaryAccentBrush}" />
+                                    </controls:ChamferBorder>
+                                </Grid>
+                            </TreeDataTemplate>
+                        </TreeView.ItemTemplate>
+                    </TreeView>
+
+                    <TextBlock Grid.Row="1"
+                               Text="No matching files found in destination or _Archive yet."
+                               FontSize="12.5"
+                               Foreground="{DynamicResource TextMutedBrush}"
+                               TextWrapping="Wrap"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center"
+                               TextAlignment="Center"
+                               Margin="20"
+                               IsVisible="{Binding !TreeNodes.Count}" />
+                </Grid>
+            </controls:ChamferBorder>
+
+            <!-- RIGHT: FILE HISTORY TIMELINE & ONE-CLICK VIEWER / RESTORE -->
+            <controls:ChamferBorder Grid.Column="2"
+                                    Background="{DynamicResource BgCardBrush}"
+                                    BorderBrush="{DynamicResource BorderSubtleBrush}"
+                                    BorderThickness="1"
+                                    CutTopRight="16"
+                                    CutBottomLeft="16"
+                                    Padding="18,14">
+                <Grid RowDefinitions="Auto,Auto,Auto,*">
+                    <controls:ChamferBorder Grid.Row="0"
+                                            Background="{DynamicResource BgElevatedBrush}"
+                                            BorderBrush="{DynamicResource BorderSubtleBrush}"
+                                            BorderThickness="1"
+                                            CutBottomRight="12"
+                                            AccentBarBrush="{DynamicResource PrimaryAccentBrush}"
+                                            AccentBarWidth="4"
+                                            Padding="14,12"
+                                            Margin="0,0,0,12">
+                        <StackPanel>
+                            <TextBlock Text="{Binding SelectedFileTitle}" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Text="{Binding SelectedFilePath}" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0" />
+                            <TextBlock Text="{Binding SelectedFileChangeHeadline}"
+                                       FontSize="13"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource PrimaryAccentBrush}"
+                                       IsVisible="{Binding HasSelectedFile}"
+                                       Margin="0,8,0,0" />
+                            <TextBlock Text="{Binding SelectedFileDaysBreakdown}"
+                                       FontSize="11.5"
+                                       Foreground="{DynamicResource TextSecondaryBrush}"
+                                       TextWrapping="Wrap"
+                                       IsVisible="{Binding HasSelectedFile}"
+                                       Margin="0,3,0,0" />
+                        </StackPanel>
+                    </controls:ChamferBorder>
+
+                    <StackPanel Grid.Row="1">
+                        <TextBlock Text="{Binding StatusError}"
+                                   FontSize="12"
+                                   Foreground="{DynamicResource OverdueBrush}"
+                                   TextWrapping="Wrap"
+                                   IsVisible="{Binding StatusError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                   Margin="0,0,0,8" />
+
+                        <controls:ChamferBorder Background="{DynamicResource PrimaryAccentTintBrush}"
+                                                BorderBrush="{DynamicResource PrimaryAccentBorderBrush}"
+                                                BorderThickness="1"
+                                                CutBottomRight="8"
+                                                AccentBarBrush="{DynamicResource PrimaryAccentBrush}"
+                                                AccentBarWidth="3"
+                                                Padding="10,7"
+                                                IsVisible="{Binding RestoreStatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                                Margin="0,0,0,8">
+                            <TextBlock Text="{Binding RestoreStatusMessage}"
+                                       FontSize="12"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource TextPrimaryBrush}"
+                                       TextWrapping="Wrap" />
+                        </controls:ChamferBorder>
+                    </StackPanel>
+
+                    <ScrollViewer Grid.Row="2" MaxHeight="215" VerticalScrollBarVisibility="Auto" Margin="0,0,0,10">
+                        <ItemsControl ItemsSource="{Binding SelectedFileVersions}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="vm:FileVersionItemViewModel">
+                                    <controls:ChamferBorder Classes="versioncard"
+                                                            Classes.previewed="{Binding IsPreviewed}"
+                                                            CutTopRight="10"
+                                                            CutBottomLeft="10"
+                                                            Padding="12,8"
+                                                            Margin="0,0,0,7"
+                                                            Cursor="Hand"
+                                                            PointerPressed="VersionCard_OnPointerPressed">
+                                        <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto">
+                                            <controls:ChamferBorder Grid.Column="0"
+                                                                    CutTopLeft="6"
+                                                                    CutBottomRight="6"
+                                                                    Padding="9,4"
+                                                                    Margin="0,0,12,0"
+                                                                    Background="{DynamicResource PrimaryAccentTintBrush}"
+                                                                    VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding KindText}"
+                                                           FontSize="11"
+                                                           FontWeight="Bold"
+                                                           Foreground="{DynamicResource PrimaryAccentBrush}" />
+                                            </controls:ChamferBorder>
+
+                                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,12,0">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <TextBlock Text="{Binding DateText}" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
+                                                    <TextBlock Text="  •  " FontSize="12" Foreground="{DynamicResource TextMutedBrush}" />
+                                                    <TextBlock Text="{Binding SizeText}" FontSize="12" Foreground="{DynamicResource SecondaryAccentBrush}" FontWeight="SemiBold" />
+                                                </StackPanel>
+                                                <TextBlock Text="{Binding ModifiedText}" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,2,0,0" />
+                                            </StackPanel>
+
+                                            <Button Grid.Column="2"
+                                                    Content="View File"
+                                                    Command="{Binding ViewFileCommand}"
+                                                    Classes="primary"
+                                                    Padding="12,7"
+                                                    FontSize="12"
+                                                    VerticalAlignment="Center"
+                                                    Margin="0,0,6,0"
+                                                    ToolTip.Tip="Open this version in its default application" />
+
+                                            <Button Grid.Column="3"
+                                                    Content="Restore Copy"
+                                                    Command="{Binding RestoreCopyCommand}"
+                                                    IsVisible="{Binding CanShowSingleRestoreCopy}"
+                                                    Classes="secondary"
+                                                    Padding="11,7"
+                                                    FontSize="11.5"
+                                                    VerticalAlignment="Center"
+                                                    Margin="0,0,6,0"
+                                                    ToolTip.Tip="Copy this archived snapshot back into the same folder with _archive_YYYY-MM-DD appended" />
+
+                                            <StackPanel Grid.Column="3"
+                                                        Orientation="Vertical"
+                                                        Spacing="3"
+                                                        IsVisible="{Binding CanShowSplitRestore}"
+                                                        VerticalAlignment="Center"
+                                                        Margin="0,0,6,0">
+                                                <Button Content="Restore Copy"
+                                                        Command="{Binding RestoreCopyCommand}"
+                                                        Classes="secondary"
+                                                        Padding="10,3"
+                                                        FontSize="10.5"
+                                                        ToolTip.Tip="Copy snapshot back with _archive_YYYY-MM-DD appended" />
+                                                <Button Content="Restore Original"
+                                                        Command="{Binding RestoreOriginalCommand}"
+                                                        Classes="secondary"
+                                                        BorderBrush="{DynamicResource PrimaryAccentBrush}"
+                                                        Foreground="{DynamicResource PrimaryAccentBrush}"
+                                                        Padding="10,3"
+                                                        FontSize="10.5"
+                                                        ToolTip.Tip="Restore snapshot directly as the original filename in its folder" />
+                                            </StackPanel>
+
+                                            <Button Grid.Column="4"
+                                                    Content="{Binding DataContext.RevealButtonLabel, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                    Command="{Binding RevealInExplorerCommand}"
+                                                    Classes="secondary"
+                                                    Padding="10,7"
+                                                    FontSize="11.5"
+                                                    VerticalAlignment="Center"
+                                                    ToolTip.Tip="Reveal this file in Finder / File Explorer" />
+                                        </Grid>
+                                    </controls:ChamferBorder>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+
+                    <!-- OS / IMAGE / TEXT FILE PREVIEW HANDLER -->
+                    <controls:ChamferBorder Grid.Row="3"
+                                            Background="{DynamicResource BgCanvasBrush}"
+                                            BorderBrush="{DynamicResource BorderSubtleBrush}"
+                                            BorderThickness="1"
+                                            CutTopRight="12"
+                                            CutBottomLeft="12"
+                                            Padding="12,10">
+                        <Grid RowDefinitions="Auto,*">
+                            <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,0,8">
+                                <TextBlock Grid.Column="0"
+                                           Text="{Binding PreviewHeaderText}"
+                                           FontFamily="Menlo, Monaco, Consolas, monospace"
+                                           FontSize="11"
+                                           FontWeight="Bold"
+                                           Foreground="{DynamicResource PrimaryAccentBrush}"
+                                           TextTrimming="CharacterEllipsis" />
+                                <TextBlock x:Name="PreviewKindBadge"
+                                           Grid.Column="1"
+                                           Text="Idle"
+                                           FontFamily="Menlo, Monaco, Consolas, monospace"
+                                           FontSize="10.5"
+                                           Foreground="{DynamicResource SecondaryAccentBrush}"
+                                           Margin="10,0,0,0" />
+                            </Grid>
+
+                            <Panel Grid.Row="1">
+                                <Image x:Name="PreviewImageControl"
+                                       Stretch="Uniform"
+                                       IsVisible="False" />
+
+                                <ScrollViewer x:Name="PreviewTextScroll"
+                                              VerticalScrollBarVisibility="Auto"
+                                              HorizontalScrollBarVisibility="Auto"
+                                              IsVisible="False">
+                                    <TextBox x:Name="PreviewTextBox"
+                                             IsReadOnly="True"
+                                             BorderThickness="0"
+                                             Background="Transparent"
+                                             Foreground="{DynamicResource TextPrimaryBrush}"
+                                             FontFamily="Menlo, Monaco, Consolas, monospace"
+                                             FontSize="11.5"
+                                             TextWrapping="NoWrap" />
+                                </ScrollViewer>
+
+                                <TextBlock x:Name="PreviewEmptyText"
+                                           Text="Select any file on the left to preview images, text, or Quick Look items."
+                                           FontSize="12"
+                                           Foreground="{DynamicResource TextMutedBrush}"
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Center"
+                                           TextAlignment="Center"
+                                           TextWrapping="Wrap"
+                                           Margin="20" />
+                            </Panel>
+                        </Grid>
+                    </controls:ChamferBorder>
+                </Grid>
+            </controls:ChamferBorder>
+        </Grid>
+    </Grid>
+</UserControl>

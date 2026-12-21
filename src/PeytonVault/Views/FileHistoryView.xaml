@@ -1,0 +1,708 @@
+<UserControl x:Class="PeytonVault.Views.FileHistoryView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:PeytonVault.ViewModels"
+             xmlns:controls="clr-namespace:PeytonVault.Controls"
+             mc:Ignorable="d"
+             d:DesignHeight="580" d:DesignWidth="980">
+
+    <UserControl.Resources>
+        <!-- Dark Mode TreeViewItem Style -->
+        <Style x:Key="VaultTreeItemStyle" TargetType="TreeViewItem">
+            <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />
+            <Setter Property="IsSelected" Value="{Binding IsSelected, Mode=TwoWay}" />
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Padding" Value="4,4" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TreeViewItem">
+                        <StackPanel>
+                            <controls:ChamferBorder x:Name="RowPlate"
+                                                    Background="Transparent"
+                                                    BorderBrush="Transparent"
+                                                    BorderThickness="1"
+                                                    CutTopRight="7"
+                                                    CutBottomLeft="7"
+                                                    Margin="0,1">
+                                <Grid MinHeight="28">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="18" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+
+                                    <ToggleButton x:Name="Expander"
+                                                  Grid.Column="0"
+                                                  IsChecked="{Binding IsExpanded, RelativeSource={RelativeSource TemplatedParent}}"
+                                                  ClickMode="Press"
+                                                  Focusable="False"
+                                                  Background="Transparent"
+                                                  BorderThickness="0"
+                                                  Cursor="Hand">
+                                        <ToggleButton.Template>
+                                            <ControlTemplate TargetType="ToggleButton">
+                                                <Grid Background="Transparent" Width="16" Height="16">
+                                                    <Path x:Name="Arrow"
+                                                          Data="M 5,3 L 11,8 L 5,13"
+                                                          Stroke="{DynamicResource TextMutedBrush}"
+                                                          StrokeThickness="1.6"
+                                                          HorizontalAlignment="Center"
+                                                          VerticalAlignment="Center" />
+                                                </Grid>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsChecked" Value="True">
+                                                        <Setter TargetName="Arrow" Property="Data" Value="M 3,5 L 8,11 L 13,5" />
+                                                        <Setter TargetName="Arrow" Property="Stroke" Value="{DynamicResource PrimaryAccentBrush}" />
+                                                    </Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </ToggleButton.Template>
+                                    </ToggleButton>
+
+                                    <ContentPresenter x:Name="PART_Header"
+                                                      Grid.Column="1"
+                                                      ContentSource="Header"
+                                                      VerticalAlignment="Center"
+                                                      Margin="2,2,6,2" />
+                                </Grid>
+                            </controls:ChamferBorder>
+
+                            <ItemsPresenter x:Name="ItemsHost" Margin="16,0,0,0" />
+                        </StackPanel>
+
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="HasItems" Value="False">
+                                <Setter TargetName="Expander" Property="Visibility" Value="Hidden" />
+                            </Trigger>
+                            <Trigger Property="IsExpanded" Value="False">
+                                <Setter TargetName="ItemsHost" Property="Visibility" Value="Collapsed" />
+                            </Trigger>
+                            <Trigger SourceName="RowPlate" Property="IsMouseOver" Value="True">
+                                <Setter TargetName="RowPlate" Property="Background" Value="{DynamicResource BgElevatedBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="RowPlate" Property="Background" Value="{DynamicResource PrimaryAccentTintBrush}" />
+                                <Setter TargetName="RowPlate" Property="BorderBrush" Value="{DynamicResource PrimaryAccentBorderBrush}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="14" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="14" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- 1. REPORTING SUMMARY STRIP -->
+        <Grid Grid.Row="0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="12" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="12" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <controls:ChamferBorder Grid.Column="0"
+                                    Background="{DynamicResource BgCardBrush}"
+                                    BorderBrush="{DynamicResource BorderSubtleBrush}"
+                                    BorderThickness="1"
+                                    CutTopRight="14"
+                                    AccentBarBrush="{DynamicResource PrimaryAccentBrush}"
+                                    AccentBarWidth="3"
+                                    Padding="16,12">
+                <StackPanel>
+                    <TextBlock Text="TRACKED FILES" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource TextMutedBrush}" />
+                    <StackPanel Orientation="Horizontal" Margin="0,4,0,0" VerticalAlignment="Bottom">
+                        <TextBlock Text="{Binding TotalTrackedFilesDisplay}" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" />
+                        <TextBlock Text="{Binding FilesWithChangesDisplay}" FontSize="11.5" Foreground="{DynamicResource PrimaryAccentBrush}" Margin="10,0,0,3" VerticalAlignment="Bottom" />
+                    </StackPanel>
+                </StackPanel>
+            </controls:ChamferBorder>
+
+            <controls:ChamferBorder Grid.Column="2"
+                                    Background="{DynamicResource BgCardBrush}"
+                                    BorderBrush="{DynamicResource BorderSubtleBrush}"
+                                    BorderThickness="1"
+                                    CutTopRight="14"
+                                    AccentBarBrush="{DynamicResource SecondaryAccentBrush}"
+                                    AccentBarWidth="3"
+                                    Padding="16,12">
+                <StackPanel>
+                    <TextBlock Text="ARCHIVED SNAPSHOTS" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource TextMutedBrush}" />
+                    <TextBlock Text="{Binding TotalArchivedVersionsDisplay}" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource SecondaryAccentBrush}" Margin="0,4,0,0" />
+                </StackPanel>
+            </controls:ChamferBorder>
+
+            <controls:ChamferBorder Grid.Column="4"
+                                    Background="{DynamicResource BgCardBrush}"
+                                    BorderBrush="{DynamicResource BorderSubtleBrush}"
+                                    BorderThickness="1"
+                                    CutTopRight="14"
+                                    AccentBarBrush="{DynamicResource PrimaryAccentBrush}"
+                                    AccentBarWidth="3"
+                                    Padding="16,12">
+                <StackPanel>
+                    <TextBlock Text="ACTIVE ARCHIVE DAYS" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource TextMutedBrush}" />
+                    <TextBlock Text="{Binding ActiveArchiveDaysDisplay}" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource PrimaryAccentBrush}" Margin="0,4,0,0" />
+                </StackPanel>
+            </controls:ChamferBorder>
+        </Grid>
+
+        <!-- 2. FILTER & ACTIONS BAR -->
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <controls:ChamferBorder Grid.Column="0"
+                                    Background="{DynamicResource BgCardBrush}"
+                                    BorderBrush="{DynamicResource BorderSubtleBrush}"
+                                    BorderThickness="1"
+                                    CutTopLeft="10"
+                                    CutBottomRight="10"
+                                    Padding="12,6"
+                                    Margin="0,0,10,0">
+                <Grid>
+                    <TextBox x:Name="SearchBox"
+                             Text="{Binding SearchQuery, UpdateSourceTrigger=PropertyChanged}"
+                             Background="Transparent"
+                             BorderThickness="0"
+                             Foreground="{DynamicResource TextPrimaryBrush}"
+                             CaretBrush="{DynamicResource PrimaryAccentBrush}"
+                             FontSize="12.5"
+                             VerticalContentAlignment="Center" />
+                    <TextBlock Text="Search files or folders..."
+                               IsHitTestVisible="False"
+                               Foreground="{DynamicResource TextMutedBrush}"
+                               FontSize="12.5"
+                               VerticalAlignment="Center">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Text, ElementName=SearchBox}" Value="">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                </Grid>
+            </controls:ChamferBorder>
+
+            <Button Grid.Column="1"
+                    Command="{Binding ToggleOnlyChangedCommand}"
+                    Margin="0,0,10,0">
+                <Button.Style>
+                    <Style TargetType="Button" BasedOn="{StaticResource SecondaryButtonStyle}">
+                        <Setter Property="Content" Value="Changed Files Only: Off" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding ShowOnlyChangedFiles}" Value="True">
+                                <Setter Property="Content" Value="Changed Files Only: On" />
+                                <Setter Property="BorderBrush" Value="{DynamicResource PrimaryAccentBrush}" />
+                                <Setter Property="Background" Value="{DynamicResource PrimaryAccentTintBrush}" />
+                                <Setter Property="Foreground" Value="{DynamicResource PrimaryAccentBrush}" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Button.Style>
+            </Button>
+
+            <Button Grid.Column="2"
+                    Content="Refresh"
+                    Command="{Binding RefreshCommand}"
+                    Style="{StaticResource SecondaryButtonStyle}"
+                    Margin="0,0,10,0" />
+
+            <Button Grid.Column="3"
+                    Content="Open _Archive"
+                    Command="{Binding OpenArchiveRootCommand}"
+                    Style="{StaticResource SecondaryButtonStyle}" />
+        </Grid>
+
+        <!-- 3. SPLIT FILE TREE & HISTORY TIMELINE -->
+        <Grid Grid.Row="4">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="43*" MinWidth="300" />
+                <ColumnDefinition Width="14" />
+                <ColumnDefinition Width="57*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- LEFT: HIERARCHICAL FILE TREE -->
+            <controls:ChamferBorder Grid.Column="0"
+                                    Background="{DynamicResource BgCardBrush}"
+                                    BorderBrush="{DynamicResource BorderSubtleBrush}"
+                                    BorderThickness="1"
+                                    CutTopLeft="14"
+                                    CutBottomRight="14"
+                                    Padding="12,12">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Text="VAULT FILE TREE" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource TextMutedBrush}" Margin="4,0,0,8" />
+
+                    <TreeView Grid.Row="1"
+                              ItemsSource="{Binding TreeNodes}"
+                              SelectedItemChanged="TreeView_OnSelectedItemChanged"
+                              ItemContainerStyle="{StaticResource VaultTreeItemStyle}"
+                              Background="Transparent"
+                              BorderThickness="0"
+                              ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                        <TreeView.ItemTemplate>
+                            <HierarchicalDataTemplate DataType="{x:Type vm:FileTreeNodeViewModel}" ItemsSource="{Binding Children}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+
+                                    <!-- Node Glyph -->
+                                    <Grid Grid.Column="0" Width="16" Height="16" Margin="0,0,8,0" VerticalAlignment="Center">
+                                        <!-- Folder Polygon -->
+                                        <Polygon Points="1,3 6,3 8,5 15,5 15,13 1,13"
+                                                 Stroke="{DynamicResource SecondaryAccentBrush}"
+                                                 StrokeThickness="1.3"
+                                                 Fill="{DynamicResource BgElevatedBrush}">
+                                            <Polygon.Style>
+                                                <Style TargetType="Polygon">
+                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsDirectory}" Value="True">
+                                                            <Setter Property="Visibility" Value="Visible" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Polygon.Style>
+                                        </Polygon>
+
+                                        <!-- File Diamond -->
+                                        <Rectangle Width="8" Height="8" RenderTransformOrigin="0.5,0.5">
+                                            <Rectangle.RenderTransform>
+                                                <RotateTransform Angle="45" />
+                                            </Rectangle.RenderTransform>
+                                            <Rectangle.Style>
+                                                <Style TargetType="Rectangle">
+                                                    <Setter Property="Fill" Value="{DynamicResource TextMutedBrush}" />
+                                                    <Setter Property="Visibility" Value="Visible" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsDirectory}" Value="True">
+                                                            <Setter Property="Visibility" Value="Collapsed" />
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding HasChanges}" Value="True">
+                                                            <Setter Property="Fill" Value="{DynamicResource PrimaryAccentBrush}" />
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding IsDeletedFromVault}" Value="True">
+                                                            <Setter Property="Fill" Value="{DynamicResource DueSoonBrush}" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Rectangle.Style>
+                                        </Rectangle>
+                                    </Grid>
+
+                                    <TextBlock Grid.Column="1"
+                                               Text="{Binding Name}"
+                                               FontSize="12.5"
+                                               Foreground="{DynamicResource TextPrimaryBrush}"
+                                               TextTrimming="CharacterEllipsis"
+                                               VerticalAlignment="Center" />
+
+                                    <!-- Change Count Badge -->
+                                    <controls:ChamferBorder Grid.Column="2"
+                                                            CutTopLeft="5"
+                                                            CutBottomRight="5"
+                                                            Padding="7,2"
+                                                            Margin="8,0,0,0"
+                                                            VerticalAlignment="Center">
+                                        <controls:ChamferBorder.Style>
+                                            <Style TargetType="controls:ChamferBorder">
+                                                <Setter Property="Background" Value="{DynamicResource BgElevatedBrush}" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding HasChanges}" Value="True">
+                                                        <Setter Property="Background" Value="{DynamicResource PrimaryAccentTintBrush}" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </controls:ChamferBorder.Style>
+                                        <TextBlock Text="{Binding BadgeText}" FontSize="10.5" FontWeight="SemiBold">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding HasChanges}" Value="True">
+                                                            <Setter Property="Foreground" Value="{DynamicResource PrimaryAccentBrush}" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                    </controls:ChamferBorder>
+                                </Grid>
+                            </HierarchicalDataTemplate>
+                        </TreeView.ItemTemplate>
+                    </TreeView>
+
+                    <!-- Empty Tree Overlay -->
+                    <TextBlock Grid.Row="1"
+                               Text="No matching files found in destination or _Archive yet."
+                               FontSize="12.5"
+                               Foreground="{DynamicResource TextMutedBrush}"
+                               TextWrapping="Wrap"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center"
+                               TextAlignment="Center"
+                               Margin="20">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding TreeNodes.Count}" Value="0">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                </Grid>
+            </controls:ChamferBorder>
+
+            <!-- RIGHT: FILE HISTORY TIMELINE & ONE-CLICK VIEWER -->
+            <controls:ChamferBorder Grid.Column="2"
+                                    Background="{DynamicResource BgCardBrush}"
+                                    BorderBrush="{DynamicResource BorderSubtleBrush}"
+                                    BorderThickness="1"
+                                    CutTopRight="16"
+                                    CutBottomLeft="16"
+                                    Padding="18,14">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <!-- Inspector Header -->
+                    <controls:ChamferBorder Grid.Row="0"
+                                            Background="{DynamicResource BgElevatedBrush}"
+                                            BorderBrush="{DynamicResource BorderSubtleBrush}"
+                                            BorderThickness="1"
+                                            CutBottomRight="12"
+                                            AccentBarBrush="{DynamicResource PrimaryAccentBrush}"
+                                            AccentBarWidth="4"
+                                            Padding="14,12"
+                                            Margin="0,0,0,12">
+                        <StackPanel>
+                            <TextBlock Text="{Binding SelectedFileTitle}" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Text="{Binding SelectedFilePath}" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0" />
+                            <TextBlock Text="{Binding SelectedFileChangeHeadline}"
+                                       FontSize="13"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource PrimaryAccentBrush}"
+                                       Margin="0,8,0,0">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding HasSelectedFile}" Value="False">
+                                                <Setter Property="Visibility" Value="Collapsed" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                            <TextBlock Text="{Binding SelectedFileDaysBreakdown}"
+                                       FontSize="11.5"
+                                       Foreground="{DynamicResource TextSecondaryBrush}"
+                                       TextWrapping="Wrap"
+                                       Margin="0,3,0,0">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding HasSelectedFile}" Value="False">
+                                                <Setter Property="Visibility" Value="Collapsed" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                        </StackPanel>
+                    </controls:ChamferBorder>
+
+                    <!-- Optional Error / Restore Confirmation Banners -->
+                    <StackPanel Grid.Row="1">
+                        <TextBlock Text="{Binding StatusError}"
+                                   FontSize="12"
+                                   Foreground="{DynamicResource OverdueBrush}"
+                                   TextWrapping="Wrap"
+                                   Margin="0,0,0,8">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Visibility" Value="Visible" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding StatusError}" Value="{x:Null}">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+
+                        <controls:ChamferBorder Background="{DynamicResource PrimaryAccentTintBrush}"
+                                                BorderBrush="{DynamicResource PrimaryAccentBorderBrush}"
+                                                BorderThickness="1"
+                                                CutBottomRight="8"
+                                                AccentBarBrush="{DynamicResource PrimaryAccentBrush}"
+                                                AccentBarWidth="3"
+                                                Padding="10,7"
+                                                Margin="0,0,0,8">
+                            <controls:ChamferBorder.Style>
+                                <Style TargetType="controls:ChamferBorder">
+                                    <Setter Property="Visibility" Value="Visible" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding RestoreStatusMessage}" Value="{x:Null}">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </controls:ChamferBorder.Style>
+                            <TextBlock Text="{Binding RestoreStatusMessage}"
+                                       FontSize="12"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource TextPrimaryBrush}"
+                                       TextWrapping="Wrap" />
+                        </controls:ChamferBorder>
+                    </StackPanel>
+
+                    <!-- Version Timeline List -->
+                    <ScrollViewer Grid.Row="2" MaxHeight="215" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Margin="0,0,0,10">
+                        <ItemsControl ItemsSource="{Binding SelectedFileVersions}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="{x:Type vm:FileVersionItemViewModel}">
+                                    <controls:ChamferBorder CutTopRight="10"
+                                                            CutBottomLeft="10"
+                                                            Padding="12,8"
+                                                            Margin="0,0,0,7"
+                                                            Cursor="Hand"
+                                                            MouseLeftButtonDown="VersionCard_OnMouseLeftButtonDown">
+                                        <controls:ChamferBorder.Style>
+                                            <Style TargetType="controls:ChamferBorder">
+                                                <Setter Property="Background" Value="{DynamicResource BgElevatedBrush}" />
+                                                <Setter Property="BorderBrush" Value="{DynamicResource BorderSubtleBrush}" />
+                                                <Setter Property="BorderThickness" Value="1" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsPreviewed}" Value="True">
+                                                        <Setter Property="BorderBrush" Value="{DynamicResource PrimaryAccentBrush}" />
+                                                        <Setter Property="BorderThickness" Value="1.5" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </controls:ChamferBorder.Style>
+                                        <controls:ChamferBorder.InputBindings>
+                                            <MouseBinding MouseAction="LeftDoubleClick" Command="{Binding ViewFileCommand}" />
+                                        </controls:ChamferBorder.InputBindings>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+
+                                            <!-- Archived / Current Tag -->
+                                            <controls:ChamferBorder Grid.Column="0"
+                                                                    CutTopLeft="6"
+                                                                    CutBottomRight="6"
+                                                                    Padding="9,4"
+                                                                    Margin="0,0,12,0"
+                                                                    VerticalAlignment="Center">
+                                                <controls:ChamferBorder.Style>
+                                                    <Style TargetType="controls:ChamferBorder">
+                                                        <Setter Property="Background" Value="{DynamicResource HealthyTintBrush}" />
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsArchived}" Value="True">
+                                                                <Setter Property="Background" Value="{DynamicResource PrimaryAccentTintBrush}" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </controls:ChamferBorder.Style>
+                                                <TextBlock Text="{Binding KindText}" FontSize="11" FontWeight="Bold">
+                                                    <TextBlock.Style>
+                                                        <Style TargetType="TextBlock">
+                                                            <Setter Property="Foreground" Value="{DynamicResource HealthyBrush}" />
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding IsArchived}" Value="True">
+                                                                    <Setter Property="Foreground" Value="{DynamicResource PrimaryAccentBrush}" />
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </TextBlock.Style>
+                                                </TextBlock>
+                                            </controls:ChamferBorder>
+
+                                            <!-- Date, Timestamp & Size -->
+                                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,12,0">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <TextBlock Text="{Binding DateText}" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
+                                                    <TextBlock Text="  •  " FontSize="12" Foreground="{DynamicResource TextMutedBrush}" />
+                                                    <TextBlock Text="{Binding SizeText}" FontSize="12" Foreground="{DynamicResource SecondaryAccentBrush}" FontWeight="SemiBold" />
+                                                </StackPanel>
+                                                <TextBlock Text="{Binding ModifiedText}" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,2,0,0" />
+                                            </StackPanel>
+
+                                            <!-- One-Click Open File -->
+                                            <Button Grid.Column="2"
+                                                    Content="View File"
+                                                    Command="{Binding ViewFileCommand}"
+                                                    Style="{StaticResource PrimaryActionButtonStyle}"
+                                                    Padding="12,7"
+                                                    FontSize="12"
+                                                    VerticalAlignment="Center"
+                                                    Margin="0,0,6,0"
+                                                    ToolTip="Open this version in its default application" />
+
+                                            <!-- Single Restore Copy (when live original still exists) -->
+                                            <Button Grid.Column="3"
+                                                    Content="Restore Copy"
+                                                    Command="{Binding RestoreCopyCommand}"
+                                                    Visibility="{Binding CanShowSingleRestoreCopy, Converter={StaticResource BoolToVis}}"
+                                                    Style="{StaticResource SecondaryButtonStyle}"
+                                                    Padding="11,7"
+                                                    FontSize="11.5"
+                                                    VerticalAlignment="Center"
+                                                    Margin="0,0,6,0"
+                                                    ToolTip="Copy this archived snapshot back into the same folder with _archive_YYYY-MM-DD appended" />
+
+                                            <!-- Vertically Split Restore Buttons (when file is missing from vault) -->
+                                            <StackPanel Grid.Column="3"
+                                                        Orientation="Vertical"
+                                                        Visibility="{Binding CanShowSplitRestore, Converter={StaticResource BoolToVis}}"
+                                                        VerticalAlignment="Center"
+                                                        Margin="0,0,6,0">
+                                                <Button Content="Restore Copy"
+                                                        Command="{Binding RestoreCopyCommand}"
+                                                        Style="{StaticResource SecondaryButtonStyle}"
+                                                        Padding="10,3"
+                                                        FontSize="10.5"
+                                                        Margin="0,0,0,3"
+                                                        ToolTip="Copy snapshot back with _archive_YYYY-MM-DD appended" />
+                                                <Button Content="Restore Original"
+                                                        Command="{Binding RestoreOriginalCommand}"
+                                                        Style="{StaticResource SecondaryButtonStyle}"
+                                                        BorderBrush="{DynamicResource PrimaryAccentBrush}"
+                                                        Foreground="{DynamicResource PrimaryAccentBrush}"
+                                                        Padding="10,3"
+                                                        FontSize="10.5"
+                                                        ToolTip="Restore snapshot directly as the original filename in its folder" />
+                                            </StackPanel>
+
+                                            <!-- Reveal in Explorer -->
+                                            <Button Grid.Column="4"
+                                                    Content="Folder"
+                                                    Command="{Binding RevealInExplorerCommand}"
+                                                    Style="{StaticResource SecondaryButtonStyle}"
+                                                    Padding="10,7"
+                                                    FontSize="11.5"
+                                                    VerticalAlignment="Center"
+                                                    ToolTip="Show this file in Windows File Explorer" />
+                                        </Grid>
+                                    </controls:ChamferBorder>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+
+                    <!-- OS / IMAGE / TEXT FILE PREVIEW HANDLER -->
+                    <controls:ChamferBorder Grid.Row="3"
+                                            Background="{DynamicResource BgCanvasBrush}"
+                                            BorderBrush="{DynamicResource BorderSubtleBrush}"
+                                            BorderThickness="1"
+                                            CutTopRight="12"
+                                            CutBottomLeft="12"
+                                            Padding="12,10">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+
+                            <Grid Grid.Row="0" Margin="0,0,0,8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0"
+                                           Text="{Binding PreviewHeaderText}"
+                                           FontFamily="Consolas"
+                                           FontSize="11"
+                                           FontWeight="Bold"
+                                           Foreground="{DynamicResource PrimaryAccentBrush}"
+                                           TextTrimming="CharacterEllipsis" />
+                                <TextBlock x:Name="PreviewKindBadge"
+                                           Grid.Column="1"
+                                           Text="Idle"
+                                           FontFamily="Consolas"
+                                           FontSize="10.5"
+                                           Foreground="{DynamicResource SecondaryAccentBrush}"
+                                           Margin="10,0,0,0" />
+                            </Grid>
+
+                            <Grid Grid.Row="1">
+                                <Image x:Name="PreviewImageControl"
+                                       Stretch="Uniform"
+                                       RenderOptions.BitmapScalingMode="HighQuality"
+                                       Visibility="Collapsed" />
+
+                                <ScrollViewer x:Name="PreviewTextScroll"
+                                              VerticalScrollBarVisibility="Auto"
+                                              HorizontalScrollBarVisibility="Auto"
+                                              Visibility="Collapsed">
+                                    <TextBox x:Name="PreviewTextBox"
+                                             IsReadOnly="True"
+                                             BorderThickness="0"
+                                             Background="Transparent"
+                                             Foreground="{DynamicResource TextPrimaryBrush}"
+                                             FontFamily="Consolas"
+                                             FontSize="11.5"
+                                             TextWrapping="NoWrap" />
+                                </ScrollViewer>
+
+                                <controls:OsPreviewHandlerHost x:Name="PreviewHandlerHost"
+                                                               Visibility="Collapsed" />
+
+                                <TextBlock x:Name="PreviewEmptyText"
+                                           Text="Select any file on the left to preview images, text, or OS-supported documents."
+                                           FontSize="12"
+                                           Foreground="{DynamicResource TextMutedBrush}"
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Center"
+                                           TextAlignment="Center"
+                                           TextWrapping="Wrap"
+                                           Margin="20" />
+                            </Grid>
+                        </Grid>
+                    </controls:ChamferBorder>
+                </Grid>
+            </controls:ChamferBorder>
+        </Grid>
+    </Grid>
+</UserControl>

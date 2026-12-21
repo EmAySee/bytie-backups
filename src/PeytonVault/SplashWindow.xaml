@@ -1,0 +1,280 @@
+<Window x:Class="PeytonVault.SplashWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:PeytonVault.Controls"
+        Title="PeytonVault"
+        Icon="pack://application:,,,/Assets/PeytonVault.ico"
+        Width="680"
+        Height="400"
+        WindowStyle="None"
+        ResizeMode="NoResize"
+        ShowInTaskbar="True"
+        Topmost="True"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource BgCanvasBrush}"
+        Foreground="{DynamicResource TextPrimaryBrush}"
+        FontFamily="Consolas"
+        Cursor="Hand"
+        MouseLeftButtonDown="SplashWindow_OnMouseLeftButtonDown">
+
+    <Grid>
+        <!-- CRT Scanline Texture -->
+        <Border IsHitTestVisible="False" Opacity="0.08" Panel.ZIndex="90">
+            <Border.Background>
+                <DrawingBrush TileMode="Tile" Viewport="0,0,4,4" ViewportUnits="Absolute">
+                    <DrawingBrush.Drawing>
+                        <GeometryDrawing Brush="#FFFFFF">
+                            <GeometryDrawing.Geometry>
+                                <RectangleGeometry Rect="0,0,4,1" />
+                            </GeometryDrawing.Geometry>
+                        </GeometryDrawing>
+                    </DrawingBrush.Drawing>
+                </DrawingBrush>
+            </Border.Background>
+        </Border>
+
+        <!-- Animated Phosphor Scan Beam -->
+        <Border x:Name="ScanBeamBorder"
+                Height="46"
+                VerticalAlignment="Top"
+                IsHitTestVisible="False"
+                Panel.ZIndex="91"
+                Opacity="0.18">
+            <Border.RenderTransform>
+                <TranslateTransform x:Name="ScanBeamTransform" Y="-50" />
+            </Border.RenderTransform>
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                    <GradientStop Color="Transparent" Offset="0" />
+                    <GradientStop Color="{DynamicResource PrimaryAccentColor}" Offset="0.5" />
+                    <GradientStop Color="Transparent" Offset="1" />
+                </LinearGradientBrush>
+            </Border.Background>
+        </Border>
+
+        <!-- Outer Pip-Boy Terminal Frame -->
+        <Border BorderBrush="{DynamicResource PrimaryAccentBrush}"
+                BorderThickness="2"
+                Padding="16">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="14" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="14" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <!-- TOP ROBCO BOOT HEADER -->
+                <Grid Grid.Row="0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Text="ROBCO INDUSTRIES // PIP-OS BOOTLOADER"
+                                   FontSize="10.5"
+                                   FontWeight="Bold"
+                                   Foreground="{DynamicResource TextMutedBrush}" />
+                        <TextBlock x:Name="AppNameText"
+                                   Text="PEYTONVAULT"
+                                   FontSize="26"
+                                   FontWeight="Bold"
+                                   Foreground="{DynamicResource PrimaryAccentBrush}"
+                                   Margin="0,2,0,0" />
+                        <TextBlock Text="PERSONAL PIP-VAULT DRIVE BACKUP SYSTEM"
+                                   FontSize="11"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource SecondaryAccentBrush}" />
+                    </StackPanel>
+
+                    <controls:ChamferBorder Grid.Column="1"
+                                            Background="{DynamicResource PrimaryAccentTintBrush}"
+                                            BorderBrush="{DynamicResource PrimaryAccentBrush}"
+                                            BorderThickness="1.5"
+                                            CutTopRight="10"
+                                            CutBottomLeft="10"
+                                            Padding="12,6"
+                                            VerticalAlignment="Top">
+                        <StackPanel>
+                            <TextBlock x:Name="VersionText"
+                                       Text="v1.0.0"
+                                       FontSize="13"
+                                       FontWeight="Bold"
+                                       Foreground="{DynamicResource PrimaryAccentBrush}"
+                                       HorizontalAlignment="Right" />
+                            <TextBlock Text="WIN // PIP-BOY EDITION"
+                                       FontSize="9.5"
+                                       FontWeight="Bold"
+                                       Foreground="{DynamicResource TextSecondaryBrush}"
+                                       HorizontalAlignment="Right" />
+                        </StackPanel>
+                    </controls:ChamferBorder>
+                </Grid>
+
+                <!-- CENTER: PORTRAIT SLOT + ANIMATED BOOT SEQUENCE -->
+                <Grid Grid.Row="2">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="216" />
+                        <ColumnDefinition Width="16" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Left Portrait Frame (Dithered Image Slot + Vault Pup Fallback) -->
+                    <controls:ChamferBorder Grid.Column="0"
+                                            Background="{DynamicResource BgCardBrush}"
+                                            BorderBrush="{DynamicResource PrimaryAccentBrush}"
+                                            BorderThickness="1.5"
+                                            CutTopRight="14"
+                                            CutBottomLeft="14"
+                                            Padding="10">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+
+                            <TextBlock x:Name="PortraitTagText"
+                                       Grid.Row="0"
+                                       Text="[ GUARDIAN // BYTEY ]"
+                                       FontSize="10"
+                                       FontWeight="Bold"
+                                       Foreground="{DynamicResource PrimaryAccentBrush}"
+                                       Margin="0,0,0,6" />
+
+                            <Border Grid.Row="1"
+                                    Background="{DynamicResource BgCanvasBrush}"
+                                    BorderBrush="{DynamicResource BorderSubtleBrush}"
+                                    BorderThickness="1"
+                                    ClipToBounds="True">
+                                <Grid>
+                                    <!-- Fallback Animated Vault Pup HUD -->
+                                    <controls:PipPupHudControl x:Name="FallbackPupHud"
+                                                               PrimaryBrush="{DynamicResource PrimaryAccentBrush}"
+                                                               SecondaryBrush="{DynamicResource SecondaryAccentBrush}"
+                                                               SurfaceBrush="{DynamicResource BgCanvasBrush}"
+                                                               MutedBrush="{DynamicResource TextMutedBrush}"
+                                                               IsSourceOk="True"
+                                                               IsDestinationOk="True"
+                                                               SubtitleText="Bytey • Booting" />
+
+                                    <!-- Plug-and-play Dithered Portrait Slot (peyton_splash.png) -->
+                                    <Image x:Name="PortraitImage"
+                                           Stretch="UniformToFill"
+                                           RenderOptions.BitmapScalingMode="NearestNeighbor"
+                                           Visibility="Collapsed" />
+
+                                    <!-- Phosphor Wash over Dithered Photo -->
+                                    <Border x:Name="PortraitPhosphorOverlay"
+                                            Background="{DynamicResource PrimaryAccentBrush}"
+                                            Opacity="0.16"
+                                            IsHitTestVisible="False"
+                                            Visibility="Collapsed" />
+                                </Grid>
+                            </Border>
+                        </Grid>
+                    </controls:ChamferBorder>
+
+                    <!-- Right Animated Boot Terminal -->
+                    <controls:ChamferBorder Grid.Column="2"
+                                            Background="{DynamicResource BgCardBrush}"
+                                            BorderBrush="{DynamicResource BorderSubtleBrush}"
+                                            BorderThickness="1"
+                                            CutTopRight="14"
+                                            AccentBarBrush="{DynamicResource PrimaryAccentBrush}"
+                                            AccentBarWidth="3"
+                                            Padding="14,12">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+
+                            <TextBlock Grid.Row="0"
+                                       Text="[ BOOT DIAGNOSTICS // TERMINAL ]"
+                                       FontSize="10.5"
+                                       FontWeight="Bold"
+                                       Foreground="{DynamicResource TextMutedBrush}"
+                                       Margin="0,0,0,10" />
+
+                            <StackPanel Grid.Row="1" VerticalAlignment="Center">
+                                <TextBlock x:Name="BootLine1"
+                                           Text="&gt; INIT ROBCO PIP-VAULT KERNEL............ [OK]"
+                                           FontSize="11.5"
+                                           Foreground="{DynamicResource TextPrimaryBrush}"
+                                           Opacity="0"
+                                           Margin="0,0,0,8" />
+                                <TextBlock x:Name="BootLine2"
+                                           Text="&gt; CALIBRATING XXHASH64 VERIFIER........... [OK]"
+                                           FontSize="11.5"
+                                           Foreground="{DynamicResource TextPrimaryBrush}"
+                                           Opacity="0"
+                                           Margin="0,0,0,8" />
+                                <TextBlock x:Name="BootLine3"
+                                           Text="&gt; ENGAGING SERIAL DRIVE INTERLOCK......... [OK]"
+                                           FontSize="11.5"
+                                           Foreground="{DynamicResource SecondaryAccentBrush}"
+                                           Opacity="0"
+                                           Margin="0,0,0,8" />
+                                <TextBlock x:Name="BootLine4"
+                                           Text="&gt; SYNCING SHARED DRIVE LOGBOOK............ [OK]"
+                                           FontSize="11.5"
+                                           Foreground="{DynamicResource TextPrimaryBrush}"
+                                           Opacity="0"
+                                           Margin="0,0,0,8" />
+                                <TextBlock x:Name="BootLine5"
+                                           Text="&gt; WELCOME, PEYTON // VAULT-TEC READY!"
+                                           FontSize="12"
+                                           FontWeight="Bold"
+                                           Foreground="{DynamicResource PrimaryAccentBrush}"
+                                           Opacity="0"
+                                           Margin="0,4,0,0" />
+                            </StackPanel>
+                        </Grid>
+                    </controls:ChamferBorder>
+                </Grid>
+
+                <!-- BOTTOM PHOSPHOR BOOT METER -->
+                <Grid Grid.Row="4">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="6" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <Grid Grid.Row="0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock x:Name="StageLabel"
+                                   Text="BOOTING PIP-VAULT SUBSYSTEMS..."
+                                   FontSize="10.5"
+                                   FontWeight="Bold"
+                                   Foreground="{DynamicResource PrimaryAccentBrush}" />
+                        <TextBlock x:Name="PercentLabel"
+                                   Grid.Column="1"
+                                   Text="0%"
+                                   FontSize="11"
+                                   FontWeight="Bold"
+                                   Foreground="{DynamicResource SecondaryAccentBrush}" />
+                    </Grid>
+
+                    <Border x:Name="ProgressTrackBorder"
+                            Grid.Row="2"
+                            Height="12"
+                            Background="{DynamicResource BgCardBrush}"
+                            BorderBrush="{DynamicResource PrimaryAccentBrush}"
+                            BorderThickness="1"
+                            Padding="2">
+                        <Border x:Name="ProgressFillBorder"
+                                HorizontalAlignment="Left"
+                                Width="0"
+                                Background="{DynamicResource PrimaryAccentBrush}" />
+                    </Border>
+                </Grid>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

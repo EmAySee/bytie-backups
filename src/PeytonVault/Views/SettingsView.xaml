@@ -1,0 +1,522 @@
+<UserControl x:Class="PeytonVault.Views.SettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:PeytonVault.ViewModels"
+             xmlns:controls="clr-namespace:PeytonVault.Controls"
+             mc:Ignorable="d"
+             d:DesignHeight="620" d:DesignWidth="1040">
+
+    <UserControl.Resources>
+        <Style x:Key="PipInputStyle" TargetType="TextBox">
+            <Setter Property="Background" Value="{DynamicResource BgCanvasBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+            <Setter Property="CaretBrush" Value="{DynamicResource PrimaryAccentBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderSubtleBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="FontFamily" Value="Consolas" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Padding" Value="10,6" />
+            <Style.Triggers>
+                <Trigger Property="IsFocused" Value="True">
+                    <Setter Property="BorderBrush" Value="{DynamicResource PrimaryAccentBrush}" />
+                </Trigger>
+                <Trigger Property="IsReadOnly" Value="True">
+                    <Setter Property="Opacity" Value="0.65" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="StatusNoticeBannerStyle" TargetType="controls:ChamferBorder">
+            <Setter Property="Visibility" Value="Visible" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding StatusMessage}" Value="{x:Null}">
+                    <Setter Property="Visibility" Value="Collapsed" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding StatusMessage}" Value="">
+                    <Setter Property="Visibility" Value="Collapsed" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="SystemDriveTagStyle" TargetType="Border">
+            <Setter Property="Visibility" Value="Collapsed" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsSystemDrive}" Value="True">
+                    <Setter Property="Visibility" Value="Visible" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="12" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- TOP COMMAND & STATUS BAR -->
+        <controls:ChamferBorder Grid.Row="0"
+                                Background="{DynamicResource BgCardBrush}"
+                                BorderBrush="{DynamicResource BorderSubtleBrush}"
+                                BorderThickness="1"
+                                CutTopRight="14"
+                                CutBottomLeft="10"
+                                AccentBarBrush="{DynamicResource PrimaryAccentBrush}"
+                                AccentBarWidth="3"
+                                Padding="16,12">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <Grid Grid.Row="0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                        <TextBlock Text="[ DRIVE SETUP &amp; BINDING INTERLOCK ]"
+                                   FontFamily="Consolas"
+                                   FontSize="12"
+                                   FontWeight="Bold"
+                                   Foreground="{DynamicResource PrimaryAccentBrush}" />
+                        <Button Content="{Binding DriveModeButtonText}"
+                                Command="{Binding ToggleDriveModeCommand}"
+                                Style="{StaticResource SecondaryButtonStyle}"
+                                HorizontalAlignment="Left"
+                                Margin="0,8,0,0" />
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Bottom">
+                        <Button Content="Refresh Drives"
+                                Command="{Binding RefreshDrivesCommand}"
+                                Style="{StaticResource SecondaryButtonStyle}"
+                                Margin="0,0,10,0" />
+                        <Button Content="Save Cadence &amp; Options"
+                                Command="{Binding SaveSettingsCommand}"
+                                Style="{StaticResource SecondaryButtonStyle}" />
+                    </StackPanel>
+                </Grid>
+
+                <controls:ChamferBorder Grid.Row="1"
+                                        Style="{StaticResource StatusNoticeBannerStyle}"
+                                        Background="{DynamicResource PrimaryAccentTintBrush}"
+                                        BorderBrush="{DynamicResource PrimaryAccentBorderBrush}"
+                                        BorderThickness="1"
+                                        CutTopRight="8"
+                                        Padding="12,8"
+                                        Margin="0,10,0,0">
+                    <TextBlock Text="{Binding StatusMessage}"
+                               FontFamily="Consolas"
+                               FontSize="11.5"
+                               FontWeight="SemiBold"
+                               Foreground="{DynamicResource PrimaryAccentBrush}"
+                               TextWrapping="Wrap" />
+                </controls:ChamferBorder>
+            </Grid>
+        </controls:ChamferBorder>
+
+        <!-- MAIN BODY: LEFT (CONNECTED VOLUMES), RIGHT (GUIDED DRIVE SLOTS + INTERLOCK + INSTRUCTIONS) -->
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="1.15*" />
+                <ColumnDefinition Width="12" />
+                <ColumnDefinition Width="1.05*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- LEFT: DETECTED VOLUMES -->
+            <controls:ChamferBorder Grid.Column="0"
+                                    Background="{DynamicResource BgCardBrush}"
+                                    BorderBrush="{DynamicResource BorderSubtleBrush}"
+                                    BorderThickness="1"
+                                    CutTopRight="14"
+                                    AccentBarBrush="{DynamicResource SecondaryAccentBrush}"
+                                    AccentBarWidth="3"
+                                    Padding="14,12">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <StackPanel Grid.Row="0" Margin="0,0,0,8">
+                        <TextBlock Text="[ STEP 1: SELECT FROM DETECTED VOLUMES ]"
+                                   FontFamily="Consolas"
+                                   FontSize="11"
+                                   FontWeight="Bold"
+                                   Foreground="{DynamicResource TextMutedBrush}" />
+                        <TextBlock Text="Locked slots disable selection until you unlock them at right."
+                                   FontSize="11"
+                                   Foreground="{DynamicResource TextSecondaryBrush}"
+                                   Margin="0,2,0,0" />
+                    </StackPanel>
+
+                    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                        <ItemsControl ItemsSource="{Binding ConnectedDrives}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="{x:Type vm:DiscoveredDriveItemViewModel}">
+                                    <controls:ChamferBorder Background="{DynamicResource BgElevatedBrush}"
+                                                            BorderBrush="{DynamicResource BorderSubtleBrush}"
+                                                            BorderThickness="1"
+                                                            CutTopRight="8"
+                                                            Padding="12,9"
+                                                            Margin="0,0,0,8">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+
+                                            <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <TextBlock Text="{Binding VolumeLabel}"
+                                                               FontSize="13.5"
+                                                               FontWeight="Bold"
+                                                               Foreground="{DynamicResource TextPrimaryBrush}" />
+                                                    <TextBlock Text="{Binding RootPath, StringFormat='  ({0})'}"
+                                                               FontFamily="Consolas"
+                                                               FontSize="12"
+                                                               Foreground="{DynamicResource PrimaryAccentBrush}"
+                                                               VerticalAlignment="Center" />
+                                                    <Border Style="{StaticResource SystemDriveTagStyle}"
+                                                            Background="{DynamicResource BgCanvasBrush}"
+                                                            BorderBrush="{DynamicResource BorderSubtleBrush}"
+                                                            BorderThickness="1"
+                                                            Padding="5,1"
+                                                            Margin="8,0,0,0"
+                                                            VerticalAlignment="Center">
+                                                        <TextBlock Text="OS DRIVE"
+                                                                   FontFamily="Consolas"
+                                                                   FontSize="9.5"
+                                                                   FontWeight="Bold"
+                                                                   Foreground="{DynamicResource TextMutedBrush}" />
+                                                    </Border>
+                                                </StackPanel>
+
+                                                <TextBlock FontFamily="Consolas"
+                                                           FontSize="11"
+                                                           Foreground="{DynamicResource TextSecondaryBrush}"
+                                                           Margin="0,4,0,0">
+                                                    <Run Text="ID: " />
+                                                    <Run Text="{Binding BindingIdentifier, Mode=OneWay}" Foreground="{DynamicResource SecondaryAccentBrush}" FontWeight="Bold" />
+                                                    <Run Text="  •  " />
+                                                    <Run Text="{Binding DriveKind, Mode=OneWay}" />
+                                                    <Run Text="  •  " />
+                                                    <Run Text="{Binding FileSystem, Mode=OneWay}" />
+                                                    <Run Text="  •  " />
+                                                    <Run Text="{Binding SpaceSummary, Mode=OneWay}" />
+                                                </TextBlock>
+                                            </StackPanel>
+
+                                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="10,0,0,0">
+                                                <Button Content="Select Source"
+                                                        Command="{Binding BindAsSourceCommand}"
+                                                        Style="{StaticResource SecondaryButtonStyle}"
+                                                        Padding="10,6"
+                                                        Margin="0,0,6,0" />
+                                                <Button Content="Select Dest"
+                                                        Command="{Binding BindAsDestinationCommand}"
+                                                        Style="{StaticResource SecondaryButtonStyle}"
+                                                        Padding="10,6" />
+                                            </StackPanel>
+                                        </Grid>
+                                    </controls:ChamferBorder>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </Grid>
+            </controls:ChamferBorder>
+
+            <!-- RIGHT: LOCKED DRIVE SLOTS + INTERLOCK + OPTIONS -->
+            <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto">
+                <StackPanel>
+                    <!-- SOURCE DRIVE BINDING & LOCK -->
+                    <controls:ChamferBorder Background="{DynamicResource BgCardBrush}"
+                                            BorderBrush="{DynamicResource BorderSubtleBrush}"
+                                            BorderThickness="1"
+                                            CutTopRight="14"
+                                            AccentBarBrush="{DynamicResource PrimaryAccentBrush}"
+                                            AccentBarWidth="3"
+                                            Padding="14,12"
+                                            Margin="0,0,0,10">
+                        <StackPanel>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="[ PORTABLE TRAVEL DRIVE — SOURCE ]"
+                                           FontFamily="Consolas"
+                                           FontSize="11"
+                                           FontWeight="Bold"
+                                           Foreground="{DynamicResource PrimaryAccentBrush}"
+                                           VerticalAlignment="Center" />
+                                <Border Grid.Column="1"
+                                        Background="{DynamicResource PrimaryAccentTintBrush}"
+                                        BorderBrush="{DynamicResource PrimaryAccentBrush}"
+                                        BorderThickness="1"
+                                        Padding="7,2">
+                                    <TextBlock Text="{Binding SourceLockBadgeText}"
+                                               FontFamily="Consolas"
+                                               FontSize="10"
+                                               FontWeight="Bold"
+                                               Foreground="{DynamicResource PrimaryAccentBrush}" />
+                                </Border>
+                            </Grid>
+
+                            <TextBlock Text="{Binding SourceSummaryText}"
+                                       FontSize="11.5"
+                                       Foreground="{DynamicResource TextSecondaryBrush}"
+                                       TextWrapping="Wrap"
+                                       Margin="0,6,0,8" />
+
+                            <TextBox Text="{Binding SourceVolumeSerial, UpdateSourceTrigger=PropertyChanged}"
+                                     IsReadOnly="{Binding IsSourceLocked}"
+                                     Style="{StaticResource PipInputStyle}" />
+
+                            <StackPanel Orientation="Horizontal"
+                                        Margin="0,8,0,0"
+                                        Visibility="{Binding CanEditSource, Converter={StaticResource BoolToVis}}">
+                                <Button Content="Save &amp; Lock Source Drive"
+                                        Command="{Binding SaveSourceBindingCommand}"
+                                        Style="{StaticResource PrimaryActionButtonStyle}" />
+                            </StackPanel>
+
+                            <StackPanel Orientation="Horizontal"
+                                        Margin="0,8,0,0"
+                                        Visibility="{Binding IsSourceLocked, Converter={StaticResource BoolToVis}}">
+                                <Button Content="Replace Source Drive..."
+                                        Command="{Binding BeginSourceRebindCommand}"
+                                        Style="{StaticResource SecondaryButtonStyle}"
+                                        Padding="12,6" />
+                            </StackPanel>
+
+                            <!-- SOURCE REPLACEMENT SAFETY INTERLOCK -->
+                            <Border Visibility="{Binding IsSourceRebindPanelOpen, Converter={StaticResource BoolToVis}}"
+                                    Background="{DynamicResource BgCanvasBrush}"
+                                    BorderBrush="{DynamicResource DueSoonBrush}"
+                                    BorderThickness="1"
+                                    Padding="12,10"
+                                    Margin="0,10,0,0">
+                                <StackPanel>
+                                    <TextBlock Text="[ SAFETY INTERLOCK // REPLACE SOURCE DRIVE ]"
+                                               FontFamily="Consolas"
+                                               FontSize="10.5"
+                                               FontWeight="Bold"
+                                               Foreground="{DynamicResource DueSoonBrush}" />
+                                    <TextBlock Text="Replacing your Source drive switches which drive PeytonVault backs up."
+                                               FontSize="11"
+                                               Foreground="{DynamicResource TextSecondaryBrush}"
+                                               TextWrapping="Wrap"
+                                               Margin="0,4,0,8" />
+
+                                    <CheckBox IsChecked="{Binding ConfirmSourceReplacementChecked}"
+                                              Content="Step 1: I replaced my drive or intentionally want to switch it"
+                                              Foreground="{DynamicResource TextPrimaryBrush}"
+                                              FontSize="11.5"
+                                              Margin="0,0,0,8" />
+
+                                    <TextBlock Text="Step 2: Type CHANGE to unlock selection:"
+                                               FontSize="11"
+                                               Foreground="{DynamicResource TextSecondaryBrush}"
+                                               Margin="0,0,0,4" />
+                                    <TextBox Text="{Binding SourceRebindConfirmText, UpdateSourceTrigger=PropertyChanged}"
+                                             Style="{StaticResource PipInputStyle}"
+                                             Margin="0,0,0,8" />
+
+                                    <StackPanel Orientation="Horizontal">
+                                        <Button Content="Unlock Source Selection"
+                                                Command="{Binding UnlockSourceRebindCommand}"
+                                                Style="{StaticResource PrimaryActionButtonStyle}"
+                                                Margin="0,0,8,0" />
+                                        <Button Content="Cancel"
+                                                Command="{Binding CancelSourceRebindCommand}"
+                                                Style="{StaticResource SecondaryButtonStyle}" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </controls:ChamferBorder>
+
+                    <!-- DESTINATION DRIVE BINDING & LOCK -->
+                    <controls:ChamferBorder Background="{DynamicResource BgCardBrush}"
+                                            BorderBrush="{DynamicResource BorderSubtleBrush}"
+                                            BorderThickness="1"
+                                            CutTopRight="14"
+                                            AccentBarBrush="{DynamicResource SecondaryAccentBrush}"
+                                            AccentBarWidth="3"
+                                            Padding="14,12"
+                                            Margin="0,0,0,10">
+                        <StackPanel>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="[ 4 TB BACKUP VAULT — DESTINATION ]"
+                                           FontFamily="Consolas"
+                                           FontSize="11"
+                                           FontWeight="Bold"
+                                           Foreground="{DynamicResource SecondaryAccentBrush}"
+                                           VerticalAlignment="Center" />
+                                <Border Grid.Column="1"
+                                        Background="{DynamicResource PrimaryAccentTintBrush}"
+                                        BorderBrush="{DynamicResource SecondaryAccentBrush}"
+                                        BorderThickness="1"
+                                        Padding="7,2">
+                                    <TextBlock Text="{Binding DestinationLockBadgeText}"
+                                               FontFamily="Consolas"
+                                               FontSize="10"
+                                               FontWeight="Bold"
+                                               Foreground="{DynamicResource SecondaryAccentBrush}" />
+                                </Border>
+                            </Grid>
+
+                            <TextBlock Text="{Binding DestinationSummaryText}"
+                                       FontSize="11.5"
+                                       Foreground="{DynamicResource TextSecondaryBrush}"
+                                       TextWrapping="Wrap"
+                                       Margin="0,6,0,8" />
+
+                            <TextBox Text="{Binding DestinationVolumeSerial, UpdateSourceTrigger=PropertyChanged}"
+                                     IsReadOnly="{Binding IsDestinationLocked}"
+                                     Style="{StaticResource PipInputStyle}" />
+
+                            <StackPanel Orientation="Horizontal"
+                                        Margin="0,8,0,0"
+                                        Visibility="{Binding CanEditDestination, Converter={StaticResource BoolToVis}}">
+                                <Button Content="Save &amp; Lock Destination Drive"
+                                        Command="{Binding SaveDestinationBindingCommand}"
+                                        Style="{StaticResource PrimaryActionButtonStyle}" />
+                            </StackPanel>
+
+                            <StackPanel Orientation="Horizontal"
+                                        Margin="0,8,0,0"
+                                        Visibility="{Binding IsDestinationLocked, Converter={StaticResource BoolToVis}}">
+                                <Button Content="Replace Destination Drive..."
+                                        Command="{Binding BeginDestinationRebindCommand}"
+                                        Style="{StaticResource SecondaryButtonStyle}"
+                                        Padding="12,6" />
+                            </StackPanel>
+
+                            <!-- DESTINATION REPLACEMENT SAFETY INTERLOCK -->
+                            <Border Visibility="{Binding IsDestinationRebindPanelOpen, Converter={StaticResource BoolToVis}}"
+                                    Background="{DynamicResource BgCanvasBrush}"
+                                    BorderBrush="{DynamicResource DueSoonBrush}"
+                                    BorderThickness="1"
+                                    Padding="12,10"
+                                    Margin="0,10,0,0">
+                                <StackPanel>
+                                    <TextBlock Text="[ SAFETY INTERLOCK // REPLACE DESTINATION DRIVE ]"
+                                               FontFamily="Consolas"
+                                               FontSize="10.5"
+                                               FontWeight="Bold"
+                                               Foreground="{DynamicResource DueSoonBrush}" />
+                                    <TextBlock Text="Replacing your Destination drive points backups to a new vault drive."
+                                               FontSize="11"
+                                               Foreground="{DynamicResource TextSecondaryBrush}"
+                                               TextWrapping="Wrap"
+                                               Margin="0,4,0,8" />
+
+                                    <CheckBox IsChecked="{Binding ConfirmDestinationReplacementChecked}"
+                                              Content="Step 1: I replaced my backup drive or want to switch it"
+                                              Foreground="{DynamicResource TextPrimaryBrush}"
+                                              FontSize="11.5"
+                                              Margin="0,0,0,8" />
+
+                                    <TextBlock Text="Step 2: Type CHANGE to unlock selection:"
+                                               FontSize="11"
+                                               Foreground="{DynamicResource TextSecondaryBrush}"
+                                               Margin="0,0,0,4" />
+                                    <TextBox Text="{Binding DestinationRebindConfirmText, UpdateSourceTrigger=PropertyChanged}"
+                                             Style="{StaticResource PipInputStyle}"
+                                             Margin="0,0,0,8" />
+
+                                    <StackPanel Orientation="Horizontal">
+                                        <Button Content="Unlock Destination Selection"
+                                                Command="{Binding UnlockDestinationRebindCommand}"
+                                                Style="{StaticResource PrimaryActionButtonStyle}"
+                                                Margin="0,0,8,0" />
+                                        <Button Content="Cancel"
+                                                Command="{Binding CancelDestinationRebindCommand}"
+                                                Style="{StaticResource SecondaryButtonStyle}" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </controls:ChamferBorder>
+
+                    <!-- CADENCE, AUTORUN, MOCK FOLDERS & GUIDE -->
+                    <controls:ChamferBorder Background="{DynamicResource BgCardBrush}"
+                                            BorderBrush="{DynamicResource BorderSubtleBrush}"
+                                            BorderThickness="1"
+                                            CutTopRight="14"
+                                            Padding="14,12">
+                        <StackPanel>
+                            <TextBlock Text="[ PLUG-IN AUTORUN, CADENCE &amp; PIP-GUIDE ]"
+                                       FontFamily="Consolas"
+                                       FontSize="11"
+                                       FontWeight="Bold"
+                                       Foreground="{DynamicResource TextMutedBrush}"
+                                       Margin="0,0,0,8" />
+
+                            <Border Background="{DynamicResource BgCanvasBrush}"
+                                    BorderBrush="{DynamicResource BorderSubtleBrush}"
+                                    BorderThickness="1"
+                                    Padding="10,8"
+                                    Margin="0,0,0,10">
+                                <StackPanel>
+                                    <CheckBox IsChecked="{Binding AutoOpenOnDrivePlugIn}"
+                                              Content="Auto-open PeytonVault when a bound drive is plugged in"
+                                              Foreground="{DynamicResource TextPrimaryBrush}"
+                                              FontSize="12"
+                                              FontWeight="SemiBold" />
+                                    <TextBlock Text="When running in the system tray (tip: turn on 'Start at Login' on Status), PeytonVault wakes up and opens automatically the moment you plug in your drive."
+                                               FontSize="10.5"
+                                               Foreground="{DynamicResource TextSecondaryBrush}"
+                                               TextWrapping="Wrap"
+                                               Margin="22,4,0,0" />
+                                </StackPanel>
+                            </Border>
+
+                            <Grid Margin="0,0,0,10">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="110" />
+                                    <ColumnDefinition Width="10" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="10" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock Text="CADENCE (DAYS)" FontSize="9.5" FontWeight="Bold" Foreground="{DynamicResource TextMutedBrush}" Margin="0,0,0,3" />
+                                    <TextBox Text="{Binding ReminderIntervalDays, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource PipInputStyle}" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock Text="MOCK SOURCE" FontSize="9.5" FontWeight="Bold" Foreground="{DynamicResource TextMutedBrush}" Margin="0,0,0,3" />
+                                    <TextBox Text="{Binding MockSourcePath, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource PipInputStyle}" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="4">
+                                    <TextBlock Text="MOCK DEST" FontSize="9.5" FontWeight="Bold" Foreground="{DynamicResource TextMutedBrush}" Margin="0,0,0,3" />
+                                    <TextBox Text="{Binding MockDestinationPath, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource PipInputStyle}" />
+                                </StackPanel>
+                            </Grid>
+
+                            <TextBlock Text="{Binding SetupInstructions}"
+                                       FontFamily="Segoe UI"
+                                       FontSize="11.5"
+                                       LineHeight="18"
+                                       Foreground="{DynamicResource TextSecondaryBrush}"
+                                       TextWrapping="Wrap" />
+                        </StackPanel>
+                    </controls:ChamferBorder>
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
+    </Grid>
+</UserControl>

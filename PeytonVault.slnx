@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/PeytonVault.Core/PeytonVault.Core.csproj" />
+    <Project Path="src/PeytonVault.Mac/PeytonVault.Mac.csproj" />
+    <Project Path="src/PeytonVault/PeytonVault.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/PeytonVault.Tests/PeytonVault.Tests.csproj" />
+  </Folder>
+</Solution>
