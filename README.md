@@ -39,9 +39,9 @@ Once saved, each drive slot displays **`LOCKED`** and disables selection so you 
 
 ## Setup on Windows
 
-1. Put the published **`PeytonVault`** folder in a permanent location (for example, `%LocalAppData%\PeytonVault\`).
-   - *Antivirus note:* If Malwarebytes or Windows Security prompts on first launch, allow or exclude the `PeytonVault` folder.
-2. Double-click **`PeytonVault.exe`** and complete **First-Time Drive Setup** above.
+1. Extract **`PeytonVault-win-x64-Setup.zip`** and double-click **`Install PeytonVault.cmd`** (installs into `%LocalAppData%\Programs\PeytonVault\`, creates Desktop and Start Menu shortcuts, and launches the app).
+   - *Antivirus note:* If Malwarebytes or Windows Security prompts on first launch, allow or exclude `%LocalAppData%\Programs\PeytonVault\`.
+2. Complete **First-Time Drive Setup** above (`Select Source` / `Select Dest` → `Save & Lock`).
 3. On the **Status** screen under **`[ COMMANDS ]`**, click **`Start at Login: Off`** so it flips to **`Start at Login: On`**.
    - This runs PeytonVault silently in your System Tray on login so it can wake up automatically when you plug a drive in.
    - If you ever want it to stay minimized when drives are plugged in, uncheck **`Auto-open PeytonVault when a bound drive is plugged in`** inside **`Drive Setup`**.
@@ -50,8 +50,8 @@ Once saved, each drive slot displays **`LOCKED`** and disables selection so you 
 
 ## Setup on macOS
 
-1. Copy **`PeytonVault.app`** into your **`/Applications/`** folder **before** turning on Start at Login.
-2. **First launch (Gatekeeper):** Control-click (right-click) **`PeytonVault.app`** in Finder → choose **Open** → click **Open** (only needed once). If macOS asks for permission to access **Removable Volumes**, click **Allow**.
+1. Open **`PeytonVault-osx-arm64.dmg`** (for Apple Silicon M1–M4 MacBooks) or **`PeytonVault-osx-x64.dmg`** (for Intel Macs), and drag **`PeytonVault.app`** onto the **`Applications`** folder shortcut—or run the `.pkg` installer wizard (`Right-click → Open` if Gatekeeper asks).
+2. **First launch (Gatekeeper):** Control-click (right-click) **`PeytonVault.app`** in `/Applications` → choose **Open** → click **Open** (only needed once). If macOS asks for permission to access **Removable Volumes**, click **Allow**.
 3. Complete **First-Time Drive Setup** above (`Select Source` / `Select Dest` → `Save & Lock`).
 4. On the **Status** screen under **`[ COMMANDS ]`**, click **`Start at Login: Off`** → **`Start at Login: On`** so PeytonVault stays in your macOS Menu Bar at login and opens automatically when a bound drive mounts under `/Volumes/`.
 
@@ -74,11 +74,12 @@ Once saved, each drive slot displays **`LOCKED`** and disables selection so you 
 ```powershell
 dotnet build PeytonVault.slnx -c Release
 dotnet test PeytonVault.slnx -c Release
-dotnet publish src/PeytonVault/PeytonVault.csproj -c Release -r win-x64 --self-contained true -o artifacts/publish/win-x64
+.\scripts\package-windows.ps1
+# Outputs artifacts/PeytonVault-win-x64-Setup.zip (with clickable Install PeytonVault.cmd)
 ```
 
 ### macOS Packaging (`scripts/package-macos.sh`)
-Clone and build on macOS (or inside the macOS QEMU VM):
+Clone and build on macOS (or inside the macOS QEMU VM). Produces `.app`, drag-and-drop `.dmg`, and `.pkg` installers:
 ```bash
 git clone https://github.com/EmAySee/bytie-backups.git ~/bytie-backups
 cd ~/bytie-backups
@@ -89,7 +90,7 @@ chmod +x scripts/package-macos.sh
 
 # Intel Mac / macOS Sonoma x86_64 VM:
 ./scripts/package-macos.sh osx-x64
-open artifacts/PeytonVault-osx-x64.app
+open artifacts/PeytonVault-osx-x64.dmg
 ```
 
 **macOS VM Quick Reference (Phantom `10.0.0.76`):**

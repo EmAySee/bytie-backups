@@ -90,6 +90,40 @@ if [[ "$(uname -s)" == "Darwin" ]]; then
   echo "Applying ad-hoc signature..."
   codesign --force --deep --sign - "$APP_BUNDLE"
   echo "Signed: $APP_BUNDLE"
+
+  DMG_PATH="$REPO_ROOT/artifacts/PeytonVault-$RID.dmg"
+  PKG_PATH="$REPO_ROOT/artifacts/PeytonVault-$RID.pkg"
+  DMG_STAGE="$REPO_ROOT/artifacts/dmg-stage-$RID"
+  PKG_STAGE="$REPO_ROOT/artifacts/pkg-stage-$RID"
+
+  rm -rf "$DMG_STAGE" "$PKG_STAGE" "$DMG_PATH" "$PKG_PATH"
+  mkdir -p "$DMG_STAGE" "$PKG_STAGE"
+
+  # Stage clean PeytonVault.app name so Finder drag-to-Applications & pkgbuild install /Applications/PeytonVault.app
+  ditto "$APP_BUNDLE" "$DMG_STAGE/PeytonVault.app"
+  ln -s /Applications "$DMG_STAGE/Applications"
+
+  echo "Creating drag-and-drop DMG installer at $DMG_PATH..."
+  hdiutil create \
+    -volname "PeytonVault" \
+    -srcfolder "$DMG_STAGE" \
+    -ov \
+    -format UDZO \
+    "$DMG_PATH" >/dev/null
+
+  ditto "$APP_BUNDLE" "$PKG_STAGE/PeytonVault.app"
+  echo "Creating clickable PKG installer at $PKG_PATH..."
+  pkgbuild \
+    --root "$PKG_STAGE" \
+    --install-location /Applications \
+    --identifier com.peytonvault.app \
+    --version "1.0.0" \
+    "$PKG_PATH" >/dev/null
+
+  rm -rf "$DMG_STAGE" "$PKG_STAGE"
+  echo "Done! Clickable installers ready:"
+  echo "  DMG (drag to Applications): $DMG_PATH"
+  echo "  PKG (double-click wizard):  $PKG_PATH"
 else
-  echo "Built on $(uname -s); run 'codesign --force --deep --sign - \"$APP_BUNDLE\"' on macOS to ad-hoc sign."
+  echo "Built on $(uname -s); run 'codesign --force --deep --sign - \"$APP_BUNDLE\"' on macOS to ad-hoc sign and build .dmg/.pkg."
 fi
