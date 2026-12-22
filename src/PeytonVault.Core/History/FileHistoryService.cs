@@ -262,7 +262,8 @@ public sealed partial class FileHistoryService
 
                 if (string.Equals(currentDir, destRoot, StringComparison.OrdinalIgnoreCase)
                     && (string.Equals(name, BackupEngine.ArchiveRootFolderName, StringComparison.OrdinalIgnoreCase)
-                        || string.Equals(name, BackupEngine.MetadataRootFolderName, StringComparison.OrdinalIgnoreCase)))
+                        || string.Equals(name, BackupEngine.MetadataRootFolderName, StringComparison.OrdinalIgnoreCase)
+                        || string.Equals(name, BackupEngine.InstallerRootFolderName, StringComparison.OrdinalIgnoreCase)))
                 {
                     continue;
                 }

@@ -12,6 +12,7 @@ public sealed class BackupEngine
 {
     public const string ArchiveRootFolderName = "_Archive";
     public const string MetadataRootFolderName = "_PeytonVault";
+    public const string InstallerRootFolderName = "Install PeytonVault";
     private const string TempExtension = ".peytonvault_tmp";
     private const int CopyBufferSize = 128 * 1024;
 
@@ -392,7 +393,8 @@ public sealed class BackupEngine
                 if (skipArchiveRoot
                     && string.Equals(currentDir, rootPath, StringComparison.OrdinalIgnoreCase)
                     && (string.Equals(dirName, ArchiveRootFolderName, StringComparison.OrdinalIgnoreCase)
-                        || string.Equals(dirName, MetadataRootFolderName, StringComparison.OrdinalIgnoreCase)))
+                        || string.Equals(dirName, MetadataRootFolderName, StringComparison.OrdinalIgnoreCase)
+                        || string.Equals(dirName, InstallerRootFolderName, StringComparison.OrdinalIgnoreCase)))
                 {
                     continue;
                 }

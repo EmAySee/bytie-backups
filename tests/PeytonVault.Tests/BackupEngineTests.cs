@@ -130,6 +130,32 @@ public sealed class BackupEngineTests : IDisposable
         Assert.Single(historyService.LoadHistory());
     }
 
+    [Fact]
+    public async Task RunBackupAsync_PreservesInstallPeytonVaultFolderOnDestination()
+    {
+        var configService = new VaultConfigService(_tempRoot);
+        var config = configService.LoadOrCreate();
+        var driveProvider = new MockFolderDriveProvider(config);
+        var historyService = new BackupHistoryService(configService.HistoryFilePath);
+        var engine = new BackupEngine(configService, historyService);
+
+        File.WriteAllText(Path.Combine(config.MockSourcePath, "photo.png"), "source-bytes");
+
+        var installerDir = Path.Combine(config.MockDestinationPath, BackupEngine.InstallerRootFolderName, "Windows");
+        Directory.CreateDirectory(installerDir);
+        var installerFile = Path.Combine(installerDir, "Install PeytonVault.cmd");
+        File.WriteAllText(installerFile, "@echo off");
+
+        var summary = await engine.RunBackupAsync(config, driveProvider);
+
+        Assert.Equal(BackupRunStatus.Completed, summary.Status);
+        Assert.Equal(0, summary.FilesArchived);
+        Assert.True(File.Exists(installerFile));
+
+        var report = new PeytonVault.Core.History.FileHistoryService().BuildReport(config.MockDestinationPath);
+        Assert.DoesNotContain(report.RootNodes, n => n.Name == BackupEngine.InstallerRootFolderName);
+    }
+
     public void Dispose()
     {
         if (Directory.Exists(_tempRoot))

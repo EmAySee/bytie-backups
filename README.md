@@ -39,7 +39,8 @@ Once saved, each drive slot displays **`LOCKED`** and disables selection so you 
 
 ## Setup on Windows
 
-1. Extract **`PeytonVault-win-x64-Setup.zip`** and double-click **`Install PeytonVault.cmd`** (installs into `%LocalAppData%\Programs\PeytonVault\`, creates Desktop and Start Menu shortcuts, and launches the app).
+1. Open **`Install PeytonVault\Windows\`** on the backup drive (or extract **`PeytonVault-win-x64-Setup.zip`**) and double-click **`Install PeytonVault.cmd`** (installs into `%LocalAppData%\Programs\PeytonVault\`, creates Desktop and Start Menu shortcuts, and launches the app).
+   - *Note:* Keeping the **`Install PeytonVault`** folder at the root of the backup drive is completely safe—PeytonVault automatically preserves it (along with `_Archive` and `_PeytonVault`) during backups.
    - *Antivirus note:* If Malwarebytes or Windows Security prompts on first launch, allow or exclude `%LocalAppData%\Programs\PeytonVault\`.
 2. Complete **First-Time Drive Setup** above (`Select Source` / `Select Dest` → `Save & Lock`).
 3. On the **Status** screen under **`[ COMMANDS ]`**, click **`Start at Login: Off`** so it flips to **`Start at Login: On`**.
