@@ -20,12 +20,13 @@ Both your Windows desktop and your MacBook share the same backup log (`_PeytonVa
 
 > **Important:** A brand-new install starts in **Mock Test Folders** mode until you lock in your real drives. Once you save your real drives in **Drive Setup**, it switches automatically to Hardware Binding mode.
 
-1. Plug in **both** your **Portable Travel Drive (Source)** and your **4 TB Backup Drive (Destination)** (`Expansion` / Windows serial `0135-D589`).
+1. Plug in **both** your **Portable Travel Drive (Source)** and your **4 TB Backup Drive (Destination)** (`PeytonVault` / Windows serial `0135-D589`).
+   - *Cable/hub tip:* Both drives need to be connected at the same time—keep a USB-C adapter or hub handy if your MacBook only has USB-C ports and a drive uses USB-A.
 2. Open **PeytonVault** and click the **`Drive Setup`** tab at the bottom (or **`DRIVE SETUP...`** under `[ C.A.M.P. DRIVES ]`).
 3. Click **`Refresh Drives`** to scan attached external volumes.
 4. Under **Detected Volumes**, find your **Portable Travel Drive** and click **`Select Source`**, then click **`Save & Lock Source Drive`** on the right.
-5. Find your **4 TB Backup Drive** (`Expansion` / `0135-D589`), click **`Select Dest`**, then click **`Save & Lock Destination Drive`** on the right.
-   - *Mac tip:* Make sure your two external drives have **different volume names** (avoid leaving either named `Untitled` or `NO NAME`).
+5. Find your **4 TB Backup Drive** (`PeytonVault` / `0135-D589`), click **`Select Dest`**, then click **`Save & Lock Destination Drive`** on the right.
+   - *Mac tips:* Bind **both** Source and Destination before your first backup (if Source is left blank in hardware mode on macOS, it falls back to `~/Documents`), and make sure your two external drives have distinct volume names (avoid leaving either named `Untitled` or `NO NAME`).
 
 ### How to Change Drives Later (Safety Interlock)
 Once saved, each drive slot displays **`LOCKED`** and disables selection so you can't accidentally swap drives. If you ever get a replacement drive:
@@ -41,9 +42,9 @@ Once saved, each drive slot displays **`LOCKED`** and disables selection so you 
 
 1. Open **`Install PeytonVault\Windows\`** on the backup drive (or extract **`PeytonVault-win-x64-Setup.zip`**) and double-click **`Install PeytonVault.cmd`** (installs into `%LocalAppData%\Programs\PeytonVault\`, creates Desktop and Start Menu shortcuts, and launches the app).
    - *Note:* Keeping the **`Install PeytonVault`** folder at the root of the backup drive is completely safe—PeytonVault automatically preserves it (along with `_Archive` and `_PeytonVault`) during backups.
-   - *Antivirus note:* If Malwarebytes or Windows Security prompts on first launch, allow or exclude `%LocalAppData%\Programs\PeytonVault\`.
+   - *SmartScreen / Antivirus note:* If Windows SmartScreen says *"Windows protected your PC"*, click **More info → Run anyway** (one-time). If Malwarebytes or Windows Security prompts on first launch, allow or exclude `%LocalAppData%\Programs\PeytonVault\`.
 2. Complete **First-Time Drive Setup** above (`Select Source` / `Select Dest` → `Save & Lock`).
-3. On the **Status** screen under **`[ COMMANDS ]`**, click **`Start at Login: Off`** so it flips to **`Start at Login: On`**.
+3. **After installing to its final location**, go to the **Status** screen under **`[ COMMANDS ]`** and click **`Start at Login: Off`** so it flips to **`Start at Login: On`**.
    - This runs PeytonVault silently in your System Tray on login so it can wake up automatically when you plug a drive in.
    - If you ever want it to stay minimized when drives are plugged in, uncheck **`Auto-open PeytonVault when a bound drive is plugged in`** inside **`Drive Setup`**.
 
@@ -51,10 +52,14 @@ Once saved, each drive slot displays **`LOCKED`** and disables selection so you 
 
 ## Setup on macOS
 
-1. Open **`PeytonVault-osx-arm64.dmg`** (for Apple Silicon M1–M4 MacBooks) or **`PeytonVault-osx-x64.dmg`** (for Intel Macs), and drag **`PeytonVault.app`** onto the **`Applications`** folder shortcut—or run the `.pkg` installer wizard (`Right-click → Open` if Gatekeeper asks).
-2. **First launch (Gatekeeper):** Control-click (right-click) **`PeytonVault.app`** in `/Applications` → choose **Open** → click **Open** (only needed once). If macOS asks for permission to access **Removable Volumes**, click **Allow**.
-3. Complete **First-Time Drive Setup** above (`Select Source` / `Select Dest` → `Save & Lock`).
-4. On the **Status** screen under **`[ COMMANDS ]`**, click **`Start at Login: Off`** → **`Start at Login: On`** so PeytonVault stays in your macOS Menu Bar at login and opens automatically when a bound drive mounts under `/Volumes/`.
+1. Open **`Install PeytonVault/Mac/`** on the backup drive, open **`PeytonVault-osx-arm64.dmg`** (for Apple Silicon M1–M4 MacBooks) or **`PeytonVault-osx-x64.dmg`** (for Intel Macs), and drag **`PeytonVault.app`** onto the **`Applications`** folder shortcut—or run the `.pkg` installer wizard.
+2. **First launch (One-Time Gatekeeper Approval & Permissions):** Because this is an ad-hoc signed personal app (not paid Apple Developer notarized), macOS may prompt once on first run:
+   - **macOS Sonoma / older:** Control-click (right-click) **`PeytonVault.app`** in `/Applications` → choose **Open** → click **Open**.
+   - **macOS Sequoia (15+):** Double-click **`PeytonVault.app`** (dismiss the warning), then open **System Settings → Privacy & Security**, scroll to **Security**, and click **Open Anyway** (enter your Mac password once).
+   - *Fast in-person Terminal shortcut:* `xattr -dr com.apple.quarantine /Applications/PeytonVault.app`
+   - When macOS asks to allow access to **Removable Volumes**, click **Allow**.
+3. Complete **First-Time Drive Setup** above (lock in **both** Source and Destination before running your first backup).
+4. **After installing into `/Applications/`**, go to the **Status** screen under **`[ COMMANDS ]`** and click **`Start at Login: Off`** → **`Start at Login: On`** so PeytonVault stays in your macOS Menu Bar at login and opens automatically when a bound drive mounts under `/Volumes/`.
 
 ---
 
@@ -97,10 +102,27 @@ open artifacts/PeytonVault-osx-x64.dmg
 **macOS VM Quick Reference (Phantom `10.0.0.76`):**
 - Boot VM on Phantom: `cd ~/macos-vm/OSX-KVM && ./OpenCore-Boot.sh` *(leave the `(qemu)` prompt open)*
 - VNC display: `10.0.0.76:5900`
-- SSH into macOS guest: `ssh -p 2222 <macos-user>@10.0.0.76`
-- Pull updates inside VM: `cd ~/bytie-backups && git pull && ./scripts/package-macos.sh osx-x64`
+- SSH into macOS guest: `ssh -p 2222 mac@10.0.0.76` *(enable System Settings → General → Sharing → Remote Login inside macOS)*
+- Pull & build inside VM:
+  ```bash
+  cd ~/bytie-backups && git pull
+  ./scripts/package-macos.sh osx-arm64
+  ./scripts/package-macos.sh osx-x64
+  ```
+- Copy built Mac installers from VM onto the backup drive (`H:\Install PeytonVault\Mac\`) from Banshee PowerShell:
+  ```powershell
+  scp -P 2222 "mac@10.0.0.76:~/bytie-backups/artifacts/*.dmg" "H:\Install PeytonVault\Mac\"
+  scp -P 2222 "mac@10.0.0.76:~/bytie-backups/artifacts/*.pkg" "H:\Install PeytonVault\Mac\"
+  ```
+
+### Gift Drive Prep Checklist (`PeytonVault` 4 TB `exFAT`, Serial `0135-D589`)
+- Verify hidden drive icons exist at root: `.VolumeIcon.ico`, `.VolumeIcon.icns`, and `Autorun.inf`.
+- Run `.\scripts\package-windows.ps1` and copy `artifacts\Install PeytonVault\` to the root of the drive (`<Drive>:\Install PeytonVault\`).
+- Drop the Mac `.dmg` / `.pkg` installer(s) into `<Drive>:\Install PeytonVault\Mac\` (Apple Silicon Macs require ad-hoc `codesign` run on macOS).
+- If keeping a repo clone inside `<Drive>:\Install PeytonVault\bytie-backups\`, note that `exFAT` triggers Git's one-time ownership prompt (`git config --global --add safe.directory '<Drive>:/Install PeytonVault/bytie-backups'`); run `git pull` to keep it synced.
+- Remove any unwanted extra files at the drive root (outside `Install PeytonVault`, `_Archive`, and `_PeytonVault`) so they aren't archived on the first backup, then **safely eject** the drive before unplugging.
 
 ### Custom Splash Portrait (`peyton_splash.png`)
-To display a dithered portrait of Peyton on the animated Pip-Boy boot splash screen, place `peyton_splash.png` in:
+To display a dithered portrait of Peyton on the animated Pip-Boy boot splash screen (no rebuild required if dropped beside the binary!), place `peyton_splash.png` in:
 - `src/PeytonVault/Assets/peyton_splash.png` and `src/PeytonVault.Mac/Assets/peyton_splash.png` before building, **or**
 - Next to `PeytonVault.exe` (Windows) / inside `PeytonVault.app/Contents/Resources/peyton_splash.png` (macOS).
